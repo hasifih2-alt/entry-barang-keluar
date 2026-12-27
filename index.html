@@ -15,17 +15,14 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    #printReportHeader { display: none; }
+    #printHeader, #printApprovalFooter { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 12mm; }
       body { background: #fff !important; color: #0f172a !important; }
-      header, #viewInput, #settingsModal, #toastContainer, .no-print { display: none !important; }
+      header, #viewInput, #viewAdmin, #pinModal, #editModal, #settingsModal, #toastContainer, .no-print { display: none !important; }
       main { padding: 0 !important; max-width: 100% !important; }
       #viewHistory { display: block !important; }
-      #printReportHeader { display: block !important; margin-bottom: 12px; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-      table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
-      th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; }
+      #printHeader, #printApprovalFooter { display: grid !important; }
     }
   </style>
 </head>
@@ -50,7 +47,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <div id="realtimeClock" class="hidden sm:flex flex-col items-end px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 leading-tight">
           <span id="clockTime" class="text-xs font-bold text-slate-900 tabular-nums">--:--:--</span>
           <span id="clockDate" class="text-[11px] text-slate-500">Memuat waktu...</span>
@@ -61,7 +58,11 @@
             <span>Form Input</span>
           </button>
           <button type="button" id="navViewHistory" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
-            <span>Riwayat &amp; Dashboard</span>
+            <span>Riwayat</span>
+          </button>
+          <button type="button" id="navViewAdmin" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            <span id="adminBadgeDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+            <span id="adminBtnLabel">Admin</span>
           </button>
         </nav>
 
@@ -73,7 +74,7 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- HALAMAN 1: INPUT -->
+    <!-- HALAMAN 1: FORM INPUT -->
     <section id="viewInput" class="max-w-3xl mx-auto w-full space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
@@ -86,7 +87,7 @@
               Reset Form
             </button>
             <button type="button" id="btnGoHistory" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
-              Buka Halaman Riwayat &rarr;
+              Buka Riwayat &rarr;
             </button>
           </div>
         </div>
@@ -161,22 +162,27 @@
 
     <!-- HALAMAN 2: RIWAYAT & DASHBOARD -->
     <section id="viewHistory" class="hidden space-y-6">
-      <div id="printReportHeader" class="border-b border-slate-300 pb-3">
-        <h2 class="text-lg font-bold text-slate-900">Laporan Riwayat Barang Keluar</h2>
-        <p id="printFilterSummary" class="text-xs text-slate-600 mt-1">Filter: Semua data</p>
-        <p id="printGeneratedAt" class="text-[11px] text-slate-500 mt-0.5"></p>
+      <div id="printHeader" class="grid-cols-1 gap-1 pb-3 border-b border-slate-300">
+        <div class="text-lg font-bold text-slate-900">Laporan Riwayat Barang Keluar</div>
+        <div id="printFilterSummary" class="text-xs text-slate-600">Semua data</div>
       </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Dashboard &amp; Riwayat Barang Keluar</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian nama barang, filter tanggal/tujuan, dan ekspor CSV</p>
+          <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian nama barang, filter tanggal/tujuan, ekspor CSV, dan cetak PDF</p>
         </div>
-        <button type="button" id="btnBackToInput" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          &larr; Kembali ke Form Input
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnPrintPdf" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
+            Cetak / PDF
+          </button>
+          <button type="button" id="btnBackToInput" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            &larr; Kembali ke Form Input
+          </button>
+        </div>
       </div>
 
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <span class="text-xs font-semibold uppercase text-slate-500">Transaksi Hari Ini</span>
           <p id="kpiTodayCount" class="mt-2 text-3xl font-bold text-slate-900">0</p>
@@ -198,15 +204,15 @@
           <p id="kpiLowStockSub" class="mt-1 text-xs text-slate-500 truncate">Ambang batas &le; 25 unit</p>
         </div>
       </section>
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
-        <div class="p-5 border-b border-slate-100 space-y-4">
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-slate-900">Riwayat Barang Keluar</h3>
-            <div class="flex flex-wrap items-center gap-2 no-print">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btnSyncStock" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Sinkronkan Sheet</button>
               <button type="button" id="btnSeedDemo" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">+ Uji Coba Data</button>
               <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Ekspor CSV</button>
-              <button type="button" id="btnPrintPdf" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Cetak / PDF</button>
               <button type="button" id="btnClearAll" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus Semua</button>
             </div>
           </div>
@@ -230,20 +236,157 @@
                 <th class="px-4 py-3 text-right">Jumlah</th>
                 <th class="px-4 py-3 text-left">No. Surat Jalan</th>
                 <th class="px-4 py-3 text-left">Tujuan</th>
+                <th class="px-4 py-3 text-center">Pengesahan</th>
                 <th class="px-4 py-3 text-center">Status</th>
-                <th class="px-4 py-3 text-right no-print">Aksi</th>
+                <th id="historyActionHeader" class="px-4 py-3 text-right no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="historyBody" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
         <div id="emptyState" class="hidden py-12 px-6 text-center text-sm text-slate-500">Belum ada riwayat barang keluar.</div>
+
+        <!-- BLOK PENGESAHAN CETAK PDF -->
+        <div id="printApprovalFooter" class="p-5 border-t border-slate-300 text-xs text-slate-700 grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-300 p-4">
+            <div class="font-semibold text-slate-900">Disahkan oleh Supervisor</div>
+            <div id="printSpvStatus" class="mt-1 text-[11px] text-slate-600">Menunggu verifikasi</div>
+            <div class="h-14"></div>
+            <div id="printSpvName" class="border-t border-slate-400 pt-1 font-semibold text-slate-900">( ______________________ )</div>
+          </div>
+          <div class="rounded-xl border border-slate-300 p-4">
+            <div class="font-semibold text-slate-900">Disahkan oleh Lead Warehouse</div>
+            <div id="printLeadStatus" class="mt-1 text-[11px] text-slate-600">Menunggu verifikasi</div>
+            <div class="h-14"></div>
+            <div id="printLeadName" class="border-t border-slate-400 pt-1 font-semibold text-slate-900">( ______________________ )</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- HALAMAN 3: DASHBOARD ADMIN -->
+    <section id="viewAdmin" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Dashboard Admin — Edit &amp; Pengesahan Keluar Barang</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Kelola pengesahan Supervisor &amp; Lead Warehouse sebelum barang keluar, serta edit/hapus transaksi.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnLockAdmin" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+            Kunci Admin
+          </button>
+          <button type="button" id="btnAdminBackHistory" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            Lihat Riwayat &rarr;
+          </button>
+        </div>
+      </div>
+
+      <section id="adminPanel" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-indigo-950">Pengaturan Penanggung Jawab Pengesahan</h3>
+            <p class="text-xs text-indigo-700">Nama default ini akan muncul pada status pengesahan dan blok tanda tangan cetak PDF.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="spvDefaultName" placeholder="Nama SPV (default)" class="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-indigo-500" />
+            <input type="text" id="leadDefaultName" placeholder="Nama Lead Warehouse (default)" class="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-indigo-500" />
+            <button type="button" id="btnSaveApprovers" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Simpan Nama</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+              <tr>
+                <th class="px-4 py-3 text-left">Barang</th>
+                <th class="px-4 py-3 text-right">Jumlah</th>
+                <th class="px-4 py-3 text-left">Tujuan</th>
+                <th class="px-4 py-3 text-left">Approval SPV (Checkbox Nama)</th>
+                <th class="px-4 py-3 text-left">Approval Lead Warehouse (Checkbox Nama)</th>
+                <th class="px-4 py-3 text-right">Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody id="adminBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+        <div id="adminEmptyState" class="hidden py-12 px-6 text-center text-sm text-slate-500">Belum ada transaksi untuk disahkan atau diedit.</div>
       </section>
     </section>
   </main>
 
+  <!-- Modal PIN Admin -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Verifikasi PIN Admin</h3>
+        <button type="button" id="btnClosePin" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="pinForm" class="p-6 space-y-4">
+        <div>
+          <label for="adminPinInput" class="block text-xs font-medium text-slate-700 mb-1.5">PIN Admin (default: 1234)</label>
+          <input type="password" id="adminPinInput" inputmode="numeric" autocomplete="off" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <p id="pinError" class="hidden mt-1.5 text-xs text-rose-600"></p>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCancelPin" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Masuk Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Transaksi (Admin) -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Edit Transaksi (Admin)</h3>
+        <button type="button" id="btnCloseEdit" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="editForm" class="p-6 space-y-3.5">
+        <input type="hidden" id="editTrxId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editKodeBarang" class="block text-xs font-medium text-slate-700 mb-1">Kode Barang</label>
+            <input type="text" id="editKodeBarang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="editNamaBarang" class="block text-xs font-medium text-slate-700 mb-1">Nama Barang</label>
+            <input type="text" id="editNamaBarang" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editJumlah" class="block text-xs font-medium text-slate-700 mb-1">Jumlah</label>
+            <input type="number" id="editJumlah" min="0.01" step="any" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="editSatuan" class="block text-xs font-medium text-slate-700 mb-1">Satuan</label>
+            <input type="text" id="editSatuan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editNoSuratJalan" class="block text-xs font-medium text-slate-700 mb-1">No. Surat Jalan</label>
+            <input type="text" id="editNoSuratJalan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="editTujuan" class="block text-xs font-medium text-slate-700 mb-1">Tujuan / Penerima</label>
+            <input type="text" id="editTujuan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="editKeterangan" class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label>
+          <input type="text" id="editKeterangan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelEdit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Pengaturan Koneksi -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Pengaturan Koneksi Spreadsheet</h3>
@@ -264,14 +407,16 @@
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
 
   <script>
     const STORAGE_KEYS = {
       STOCK: 'entry_barang_keluar_stock_v1',
       RECORDS: 'entry_barang_keluar_records_v1',
       GAS_URL: 'entry_barang_keluar_gas_url_v1',
-      ACTIVE_VIEW: 'entry_barang_keluar_active_view_v1'
+      ACTIVE_VIEW: 'entry_barang_keluar_active_view_v1',
+      ADMIN_PIN: 'entry_barang_keluar_admin_pin_v1',
+      APPROVERS: 'entry_barang_keluar_approvers_v1'
     };
 
     const DEFAULT_STOCK = [
@@ -282,6 +427,10 @@
       { kode: 'BRG-005', nama: 'Pipa PVC 3/4 inch', satuan: 'btg', stok: 85 }
     ];
 
+    // Daftar pilihan penanggung jawab approval (bisa dicentang oleh Admin)
+    const SUPERVISOR_OPTIONS = ['Endin', 'Rudi Hartono', 'Abdul Haris'];
+    const LEAD_WAREHOUSE_OPTIONS = ['M Arifin', 'Alfridho Daffa'];
+
     const $ = (id) => document.getElementById(id);
     const el = {
       connectionBadge: $('connectionBadge'),
@@ -290,10 +439,14 @@
       tanggalWaktu: $('tanggalWaktu'),
       navViewInput: $('navViewInput'),
       navViewHistory: $('navViewHistory'),
+      navViewAdmin: $('navViewAdmin'),
       viewInput: $('viewInput'),
       viewHistory: $('viewHistory'),
+      viewAdmin: $('viewAdmin'),
       btnGoHistory: $('btnGoHistory'),
       btnBackToInput: $('btnBackToInput'),
+      btnPrintPdf: $('btnPrintPdf'),
+      printFilterSummary: $('printFilterSummary'),
       entryForm: $('entryForm'),
       namaBarang: $('namaBarang'),
       btnClearNama: $('btnClearNama'),
@@ -321,14 +474,44 @@
       filterDateTo: $('filterDateTo'),
       filterTujuan: $('filterTujuan'),
       historyBody: $('historyBody'),
+      historyActionHeader: $('historyActionHeader'),
       emptyState: $('emptyState'),
       btnSyncStock: $('btnSyncStock'),
       btnSeedDemo: $('btnSeedDemo'),
       btnExportCsv: $('btnExportCsv'),
-      btnPrintPdf: $('btnPrintPdf'),
-      printFilterSummary: $('printFilterSummary'),
-      printGeneratedAt: $('printGeneratedAt'),
       btnClearAll: $('btnClearAll'),
+      adminBadgeDot: $('adminBadgeDot'),
+      adminBtnLabel: $('adminBtnLabel'),
+      btnLockAdmin: $('btnLockAdmin'),
+      btnAdminBackHistory: $('btnAdminBackHistory'),
+      adminPanel: $('adminPanel'),
+      adminBody: $('adminBody'),
+      adminEmptyState: $('adminEmptyState'),
+      spvDefaultName: $('spvDefaultName'),
+      leadDefaultName: $('leadDefaultName'),
+      btnSaveApprovers: $('btnSaveApprovers'),
+      pinModal: $('pinModal'),
+      pinForm: $('pinForm'),
+      adminPinInput: $('adminPinInput'),
+      pinError: $('pinError'),
+      btnClosePin: $('btnClosePin'),
+      btnCancelPin: $('btnCancelPin'),
+      editModal: $('editModal'),
+      editForm: $('editForm'),
+      editTrxId: $('editTrxId'),
+      editKodeBarang: $('editKodeBarang'),
+      editNamaBarang: $('editNamaBarang'),
+      editJumlah: $('editJumlah'),
+      editSatuan: $('editSatuan'),
+      editNoSuratJalan: $('editNoSuratJalan'),
+      editTujuan: $('editTujuan'),
+      editKeterangan: $('editKeterangan'),
+      btnCloseEdit: $('btnCloseEdit'),
+      btnCancelEdit: $('btnCancelEdit'),
+      printSpvStatus: $('printSpvStatus'),
+      printSpvName: $('printSpvName'),
+      printLeadStatus: $('printLeadStatus'),
+      printLeadName: $('printLeadName'),
       settingsModal: $('settingsModal'),
       btnOpenSettings: $('btnOpenSettings'),
       btnCloseSettings: $('btnCloseSettings'),
@@ -339,22 +522,47 @@
       toastContainer: $('toastContainer')
     };
 
-    let stockList = loadJson(STORAGE_KEYS.STOCK, DEFAULT_STOCK);
-    let records = loadJson(STORAGE_KEYS.RECORDS, []);
-    let gasUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
-    let activeView = localStorage.getItem(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
-    let isSubmitting = false;
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
 
     function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : fallback;
+        const raw = safeGetStorage(key);
+        if (!raw) return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : { ...fallback };
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : fallback;
+        if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback.map((x) => ({ ...x }));
+        return parsed && typeof parsed === 'object' ? { ...fallback, ...parsed } : { ...fallback };
       } catch {
-        return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : fallback;
+        return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : { ...fallback };
       }
     }
+
+    function normalizeApproval(a) {
+      const base = (a && typeof a === 'object') ? a : {};
+      return {
+        spv: Boolean(base.spv),
+        spvBy: String(base.spvBy || '').trim(),
+        spvAt: String(base.spvAt || '').trim(),
+        lead: Boolean(base.lead),
+        leadBy: String(base.leadBy || '').trim(),
+        leadAt: String(base.leadAt || '').trim()
+      };
+    }
+
+    let stockList = loadJson(STORAGE_KEYS.STOCK, DEFAULT_STOCK);
+    let records = loadJson(STORAGE_KEYS.RECORDS, []).map((r) => ({ ...r, approval: normalizeApproval(r.approval) }));
+    let approvers = loadJson(STORAGE_KEYS.APPROVERS, { spv: '', lead: '' });
+    let gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || '').trim();
+    let activeView = safeGetStorage(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
+    let isAdmin = false;
+    let isSubmitting = false;
 
     function isValidGasUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(String(url || '').trim());
@@ -365,6 +573,7 @@
     }
 
     function showToast(msg, type = 'info') {
+      if (!el.toastContainer) return;
       const cls = {
         success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
         warning: 'bg-amber-900 text-amber-50 border-amber-700',
@@ -398,17 +607,62 @@
       }
     }
 
+    function openPinModal() {
+      if (!el.pinModal) return;
+      el.pinError.classList.add('hidden');
+      el.adminPinInput.value = '';
+      el.pinModal.classList.remove('hidden');
+      el.pinModal.classList.add('flex');
+      setTimeout(() => el.adminPinInput?.focus(), 50);
+    }
+
+    function closePinModal() {
+      if (!el.pinModal) return;
+      el.pinModal.classList.add('hidden');
+      el.pinModal.classList.remove('flex');
+    }
+
     function setActiveView(view) {
-      activeView = view === 'history' ? 'history' : 'input';
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_VIEW, activeView);
-      const isHistory = activeView === 'history';
-      el.viewInput.classList.toggle('hidden', isHistory);
-      el.viewHistory.classList.toggle('hidden', !isHistory);
-      if (isHistory) {
+      if (view === 'admin' && !isAdmin) {
+        openPinModal();
+        return;
+      }
+      activeView = (view === 'history' || view === 'admin') ? view : 'input';
+      safeSetStorage(STORAGE_KEYS.ACTIVE_VIEW, activeView);
+
+      if (el.viewInput) el.viewInput.classList.toggle('hidden', activeView !== 'input');
+      if (el.viewHistory) el.viewHistory.classList.toggle('hidden', activeView !== 'history');
+      if (el.viewAdmin) el.viewAdmin.classList.toggle('hidden', activeView !== 'admin');
+
+      const navMap = [
+        [el.navViewInput, activeView === 'input'],
+        [el.navViewHistory, activeView === 'history'],
+        [el.navViewAdmin, activeView === 'admin']
+      ];
+      navMap.forEach(([btn, isCurr]) => {
+        if (!btn) return;
+        btn.setAttribute('aria-current', isCurr ? 'page' : 'false');
+        btn.className = isCurr
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+
+      if (activeView === 'history') {
         renderTujuanFilter();
         renderKPI();
         renderHistory();
+      } else if (activeView === 'admin') {
+        renderAdminPanel();
       }
+    }
+
+    function syncAdminUI() {
+      if (el.adminBadgeDot) el.adminBadgeDot.className = `h-2 w-2 rounded-full ${isAdmin ? 'bg-emerald-500' : 'bg-slate-400'}`;
+      if (el.adminBtnLabel) el.adminBtnLabel.textContent = isAdmin ? 'Admin (Aktif)' : 'Admin';
+      if (el.spvDefaultName) el.spvDefaultName.value = approvers.spv || '';
+      if (el.leadDefaultName) el.leadDefaultName.value = approvers.lead || '';
+      if (activeView === 'history') renderHistory();
+      else if (activeView === 'admin') renderAdminPanel();
     }
 
     function findStockByName(name) {
@@ -445,9 +699,11 @@
     }
 
     function renderTujuanFilter() {
+      const prev = el.filterTujuan.value;
       const set = new Set(records.map((r) => String(r.tujuan || '').trim()).filter(Boolean));
       el.filterTujuan.innerHTML = '<option value="">Semua Tujuan / Penerima</option>' +
         Array.from(set).sort().map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (set.has(prev)) el.filterTujuan.value = prev;
     }
 
     function renderKPI() {
@@ -458,31 +714,21 @@
       el.kpiTotalCount.textContent = String(records.length);
       const totalUnits = records.reduce((a, r) => a + (Number(r.jumlah) || 0), 0);
       el.kpiTotalUnits.textContent = totalUnits.toLocaleString('id-ID');
-
-      const tally = new Map();
-      records.forEach((r) => {
-        const k = String(r.namaBarang || '').trim();
-        if (k) tally.set(k, (tally.get(k) || 0) + (Number(r.jumlah) || 0));
-      });
-      let topName = '-';
-      let topQty = 0;
-      tally.forEach((v, k) => {
-        if (v > topQty) { topQty = v; topName = k; }
-      });
-      el.kpiTopItemSub.textContent = topQty > 0 ? `Terbanyak: ${topName} (${topQty})` : 'Terbanyak: -';
-
       const low = stockList.filter((s) => Number(s.stok || 0) <= 25);
       el.kpiLowStockCount.textContent = String(low.length);
       el.kpiLowStockSub.textContent = low.length ? low.map((s) => s.nama).slice(0, 2).join(', ') : 'Ambang batas <= 25 unit';
     }
 
-    function renderHistory() {
+    function getFilteredRecords() {
       const q = (el.searchInput.value || '').trim().toLowerCase();
       const from = el.filterDateFrom.value || '';
       const to = el.filterDateTo.value || '';
       const tujuan = el.filterTujuan.value || '';
+      return records.filter((r) => {
+        // Hanya transaksi yang sudah di-approve SPV dan Lead Warehouse yang muncul di Riwayat
+        const ap = normalizeApproval(r.approval);
+        if (!ap.spv || !ap.lead) return false;
 
-      const filtered = records.filter((r) => {
         const k = getLocalDateKey(r.timestamp);
         if (from && (!k || k < from)) return false;
         if (to && (!k || k > to)) return false;
@@ -490,13 +736,74 @@
         if (q && !String(r.namaBarang || '').toLowerCase().includes(q)) return false;
         return true;
       });
+    }
+
+    function isFullyApproved(r) {
+      const ap = normalizeApproval(r?.approval);
+      return Boolean(ap.spv && ap.lead);
+    }
+
+    function updatePrintApprovalFooter(filtered) {
+      const spvCount = filtered.filter((r) => r.approval?.spv).length;
+      const leadCount = filtered.filter((r) => r.approval?.lead).length;
+      const total = filtered.length;
+
+      // Ambil nama approver terakhir dari transaksi terfilter (fallback ke nama default)
+      const lastSpv = [...filtered].reverse().find((r) => r.approval?.spvBy)?.approval?.spvBy || approvers.spv || '';
+      const lastLead = [...filtered].reverse().find((r) => r.approval?.leadBy)?.approval?.leadBy || approvers.lead || '';
+
+      if (el.printSpvStatus) {
+        el.printSpvStatus.textContent = total
+          ? (spvCount === total ? 'Terverifikasi Supervisor (100%)' : `Terverifikasi ${spvCount} / ${total} transaksi`)
+          : 'Menunggu verifikasi';
+      }
+      if (el.printLeadStatus) {
+        el.printLeadStatus.textContent = total
+          ? (leadCount === total ? 'Terverifikasi Lead Warehouse (100%)' : `Terverifikasi ${leadCount} / ${total} transaksi`)
+          : 'Menunggu verifikasi';
+      }
+      if (el.printSpvName) {
+        el.printSpvName.textContent = lastSpv ? `( ${lastSpv} )` : '( ______________________ )';
+      }
+      if (el.printLeadName) {
+        el.printLeadName.textContent = lastLead ? `( ${lastLead} )` : '( ______________________ )';
+      }
+      if (el.printFilterSummary) {
+        const parts = ['Status: Approved SPV & Lead'];
+        if (el.searchInput.value.trim()) parts.push(`Barang: "${el.searchInput.value.trim()}"`);
+        if (el.filterDateFrom.value || el.filterDateTo.value) parts.push(`Periode: ${el.filterDateFrom.value || '...'} s/d ${el.filterDateTo.value || '...'}`);
+        if (el.filterTujuan.value) parts.push(`Tujuan: ${el.filterTujuan.value}`);
+        el.printFilterSummary.textContent = parts.join(' • ');
+      }
+    }
+
+    function renderHistory() {
+      const filtered = getFilteredRecords();
+      if (el.historyActionHeader) el.historyActionHeader.classList.toggle('hidden', !isAdmin);
 
       el.historyBody.innerHTML = '';
       el.emptyState.classList.toggle('hidden', filtered.length > 0);
+
       filtered.forEach((r) => {
+        const ap = normalizeApproval(r.approval);
         const badge = r.status === 'synced'
           ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Sheet</span>'
           : '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Lokal</span>';
+
+        const approvalHtml = `
+          <div class="inline-flex flex-col items-center gap-1 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full font-medium ${ap.spv ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+              SPV: ${ap.spv ? 'OK' : 'Pending'}
+            </span>
+            <span class="px-2 py-0.5 rounded-full font-medium ${ap.lead ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+              Lead: ${ap.lead ? 'OK' : 'Pending'}
+            </span>
+          </div>
+        `;
+
+        const actionCell = isAdmin
+          ? `<td class="px-4 py-3 text-right no-print"><button type="button" data-del="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Hapus</button></td>`
+          : '';
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(new Date(r.timestamp).toLocaleString('id-ID'))}</td>
@@ -504,16 +811,106 @@
           <td class="px-4 py-3 text-right font-semibold">${Number(r.jumlah || 0)} ${escapeHtml(r.satuan || 'pcs')}</td>
           <td class="px-4 py-3 text-xs">${escapeHtml(r.noSuratJalan || '-')}</td>
           <td class="px-4 py-3 text-xs">${escapeHtml(r.tujuan || '-')}</td>
+          <td class="px-4 py-3 text-center">${approvalHtml}</td>
           <td class="px-4 py-3 text-center">${badge}</td>
-          <td class="px-4 py-3 text-right no-print"><button type="button" data-del="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Hapus</button></td>
+          ${actionCell}
         `;
         el.historyBody.appendChild(tr);
       });
+
+      updatePrintApprovalFooter(filtered);
+    }
+
+    function renderKPI() {
+      const approvedRecords = records.filter(isFullyApproved);
+      const pendingCount = records.length - approvedRecords.length;
+      const today = getLocalDateKey(new Date());
+      const todayRecs = approvedRecords.filter((r) => getLocalDateKey(r.timestamp) === today);
+      el.kpiTodayCount.textContent = String(todayRecs.length);
+      el.kpiTodaySub.textContent = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      el.kpiTotalCount.textContent = String(approvedRecords.length);
+      const totalUnits = approvedRecords.reduce((a, r) => a + (Number(r.jumlah) || 0), 0);
+      el.kpiTotalUnits.textContent = totalUnits.toLocaleString('id-ID');
+      if (el.kpiTopItemSub) {
+        el.kpiTopItemSub.textContent = pendingCount > 0 ? `${pendingCount} menunggu approval Admin` : 'Semua transaksi ter-approve';
+      }
+      const low = stockList.filter((s) => Number(s.stok || 0) <= 25);
+      el.kpiLowStockCount.textContent = String(low.length);
+      el.kpiLowStockSub.textContent = low.length ? low.map((s) => s.nama).slice(0, 2).join(', ') : 'Ambang batas <= 25 unit';
+    }
+
+    function renderAdminPanel() {
+      if (!isAdmin || !el.adminBody) return;
+      el.adminBody.innerHTML = '';
+      if (el.adminEmptyState) el.adminEmptyState.classList.toggle('hidden', records.length > 0);
+
+      records.forEach((r) => {
+        const ap = normalizeApproval(r.approval);
+        const approvedAll = ap.spv && ap.lead;
+        const selectedSpv = SUPERVISOR_OPTIONS.includes(ap.spvBy) ? ap.spvBy : (approvers.spv && SUPERVISOR_OPTIONS.includes(approvers.spv) ? approvers.spv : SUPERVISOR_OPTIONS[0]);
+        const selectedLead = LEAD_WAREHOUSE_OPTIONS.includes(ap.leadBy) ? ap.leadBy : (approvers.lead && LEAD_WAREHOUSE_OPTIONS.includes(approvers.lead) ? approvers.lead : LEAD_WAREHOUSE_OPTIONS[0]);
+
+        const spvChecksHtml = SUPERVISOR_OPTIONS.map((name) => {
+          const checked = ap.spv && selectedSpv === name;
+          return `
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-xs cursor-pointer ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+              <input type="checkbox" data-role="spv" data-name="${escapeHtml(name)}" data-id="${escapeHtml(r.id)}" ${checked ? 'checked' : ''} class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>${escapeHtml(name)}</span>
+            </label>
+          `;
+        }).join('');
+
+        const leadChecksHtml = LEAD_WAREHOUSE_OPTIONS.map((name) => {
+          const checked = ap.lead && selectedLead === name;
+          return `
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-xs cursor-pointer ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+              <input type="checkbox" data-role="lead" data-name="${escapeHtml(name)}" data-id="${escapeHtml(r.id)}" ${checked ? 'checked' : ''} class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>${escapeHtml(name)}</span>
+            </label>
+          `;
+        }).join('');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="font-medium text-slate-900">${escapeHtml(r.namaBarang)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${approvedAll ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                ${approvedAll ? 'Tampil di Riwayat' : 'Pending Approval'}
+              </span>
+            </div>
+            <div class="text-xs text-slate-500">${escapeHtml(r.kodeBarang || '-')} • ${escapeHtml(r.noSuratJalan || 'Tanpa SJ')}</div>
+          </td>
+          <td class="px-4 py-3 text-right font-semibold">${Number(r.jumlah || 0)} ${escapeHtml(r.satuan || 'pcs')}</td>
+          <td class="px-4 py-3 text-xs">${escapeHtml(r.tujuan || '-')}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-1.5">${spvChecksHtml}</div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-1.5">${leadChecksHtml}</div>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+            <button type="button" data-edit="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Edit</button>
+            <button type="button" data-del="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus</button>
+          </td>
+        `;
+        el.adminBody.appendChild(tr);
+      });
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function loadRemoteConfig() {
       try {
-        const res = await fetch(`./config.json?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`./config.json?t=${Date.now()}`, { cache: 'no-store' }, 5000);
         if (!res.ok) return null;
         const cfg = await res.json();
         if (cfg && isValidGasUrl(cfg.gasUrl)) {
@@ -529,20 +926,27 @@
         return;
       }
       try {
-        const res = await fetch(gasUrl, { method: 'GET' });
+        const res = await fetchWithTimeout(gasUrl, { method: 'GET' }, 12000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Respons tidak valid');
+        if (!data || !data.ok) throw new Error(data?.error || 'Respons tidak valid');
         if (Array.isArray(data.stock) && data.stock.length) {
           stockList = data.stock;
-          localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
+          safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
         }
         if (Array.isArray(data.records)) {
-          records = data.records.map((r) => ({ ...r, status: 'synced' }));
-          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+          const existingMap = new Map(records.map((r) => [r.id, normalizeApproval(r.approval)]));
+          records = data.records.map((r) => ({
+            ...r,
+            status: 'synced',
+            approval: existingMap.get(r.id) || normalizeApproval(r.approval)
+          }));
+          safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
         }
         renderTujuanFilter();
         renderKPI();
-        renderHistory();
+        if (activeView === 'history') renderHistory();
+        if (activeView === 'admin') renderAdminPanel();
         if (showFeedback) showToast('Sinkronisasi dari Google Sheets berhasil.', 'success');
       } catch (err) {
         console.warn(err);
@@ -553,23 +957,193 @@
     async function postToSheet(payload) {
       if (!gasUrl) return 'local';
       try {
-        await fetch(gasUrl, {
+        await fetchWithTimeout(gasUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        });
+        }, 12000);
         return 'synced';
       } catch {
         return 'local';
       }
     }
 
+    // Events: Navigation & Admin PIN
     el.navViewInput.addEventListener('click', () => setActiveView('input'));
     el.navViewHistory.addEventListener('click', () => setActiveView('history'));
+    el.navViewAdmin.addEventListener('click', () => setActiveView('admin'));
     el.btnGoHistory.addEventListener('click', () => setActiveView('history'));
     el.btnBackToInput.addEventListener('click', () => setActiveView('input'));
+    el.btnPrintPdf.addEventListener('click', () => {
+      updatePrintApprovalFooter(getFilteredRecords());
+      window.print();
+    });
 
+    el.btnClosePin?.addEventListener('click', closePinModal);
+    el.btnCancelPin?.addEventListener('click', closePinModal);
+    el.pinForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const savedPin = safeGetStorage(STORAGE_KEYS.ADMIN_PIN) || '1234';
+      const pin = (el.adminPinInput.value || '').trim();
+      if (pin !== savedPin) {
+        el.pinError.textContent = 'PIN Admin salah. Coba lagi.';
+        el.pinError.classList.remove('hidden');
+        return;
+      }
+      isAdmin = true;
+      closePinModal();
+      syncAdminUI();
+      setActiveView('admin');
+      showToast('Mode Admin aktif.', 'success');
+    });
+
+    el.btnLockAdmin?.addEventListener('click', () => {
+      isAdmin = false;
+      syncAdminUI();
+      setActiveView('input');
+      showToast('Mode Admin dikunci.', 'info');
+    });
+    el.btnAdminBackHistory?.addEventListener('click', () => setActiveView('history'));
+
+    el.btnSaveApprovers?.addEventListener('click', () => {
+      approvers = {
+        spv: (el.spvDefaultName?.value || '').trim(),
+        lead: (el.leadDefaultName?.value || '').trim()
+      };
+      safeSetStorage(STORAGE_KEYS.APPROVERS, JSON.stringify(approvers));
+      syncAdminUI();
+      showToast('Nama default penanggung jawab disimpan.', 'success');
+    });
+
+    function handleAdminTableChange(e) {
+      if (!isAdmin) return;
+      const checkbox = e.target.closest('input[type="checkbox"][data-role][data-id]');
+      if (!checkbox) return;
+
+      const id = checkbox.getAttribute('data-id');
+      const role = checkbox.getAttribute('data-role');
+      const name = checkbox.getAttribute('data-name') || '';
+      const trx = records.find((r) => r.id === id);
+      if (!trx) return;
+
+      const ap = normalizeApproval(trx.approval);
+
+      if (role === 'spv') {
+        if (checkbox.checked) {
+          ap.spv = true;
+          ap.spvBy = name;
+          ap.spvAt = new Date().toISOString();
+        } else if (ap.spvBy === name || !ap.spvBy) {
+          ap.spv = false;
+          ap.spvBy = '';
+          ap.spvAt = '';
+        }
+      } else if (role === 'lead') {
+        if (checkbox.checked) {
+          ap.lead = true;
+          ap.leadBy = name;
+          ap.leadAt = new Date().toISOString();
+        } else if (ap.leadBy === name || !ap.leadBy) {
+          ap.lead = false;
+          ap.leadBy = '';
+          ap.leadAt = '';
+        }
+      }
+
+      trx.approval = ap;
+      safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+      renderAdminPanel();
+      renderTujuanFilter();
+      renderKPI();
+      renderHistory();
+
+      if (ap.spv && ap.lead) {
+        showToast(`Approved oleh ${ap.spvBy} (SPV) & ${ap.leadBy} (Lead) — transaksi muncul di Riwayat.`, 'success');
+      } else {
+        showToast('Status approval diperbarui (butuh centang SPV & Lead untuk masuk Riwayat).', 'info');
+      }
+    }
+
+    function handleAdminTableAction(e) {
+      if (!isAdmin) return;
+      const editBtn = e.target.closest('[data-edit]');
+      if (editBtn) {
+        const id = editBtn.getAttribute('data-edit');
+        const trx = records.find((r) => r.id === id);
+        if (!trx) return;
+        el.editTrxId.value = trx.id;
+        el.editKodeBarang.value = trx.kodeBarang || '';
+        el.editNamaBarang.value = trx.namaBarang || '';
+        el.editJumlah.value = trx.jumlah || 0;
+        el.editSatuan.value = trx.satuan || 'pcs';
+        el.editNoSuratJalan.value = trx.noSuratJalan || '';
+        el.editTujuan.value = trx.tujuan || '';
+        el.editKeterangan.value = trx.keterangan || '';
+        el.editModal.classList.remove('hidden');
+        el.editModal.classList.add('flex');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-del');
+        records = records.filter((r) => r.id !== id);
+        safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        renderTujuanFilter();
+        renderKPI();
+        renderAdminPanel();
+        renderHistory();
+        showToast('Transaksi dihapus.', 'info');
+      }
+    }
+
+    el.adminBody?.addEventListener('change', handleAdminTableChange);
+    el.adminBody?.addEventListener('click', handleAdminTableAction);
+    el.historyBody?.addEventListener('click', (e) => {
+      if (!isAdmin) return;
+      const delBtn = e.target.closest('[data-del]');
+      if (!delBtn) return;
+      records = records.filter((r) => r.id !== delBtn.getAttribute('data-del'));
+      safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+      renderTujuanFilter();
+      renderKPI();
+      renderHistory();
+    });
+
+    function closeEditModal() {
+      el.editModal.classList.add('hidden');
+      el.editModal.classList.remove('flex');
+    }
+    el.btnCloseEdit?.addEventListener('click', closeEditModal);
+    el.btnCancelEdit?.addEventListener('click', closeEditModal);
+    el.editForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = el.editTrxId.value;
+      const trx = records.find((r) => r.id === id);
+      if (!trx) return;
+      const nextJumlah = Number(el.editJumlah.value);
+      if (!el.editNamaBarang.value.trim() || !Number.isFinite(nextJumlah) || nextJumlah <= 0) {
+        return showToast('Nama barang dan jumlah harus valid.', 'error');
+      }
+      trx.kodeBarang = el.editKodeBarang.value.trim();
+      trx.namaBarang = el.editNamaBarang.value.trim();
+      trx.jumlah = nextJumlah;
+      trx.satuan = el.editSatuan.value.trim() || 'pcs';
+      trx.noSuratJalan = el.editNoSuratJalan.value.trim();
+      trx.tujuan = el.editTujuan.value.trim();
+      trx.keterangan = el.editKeterangan.value.trim();
+      safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+      closeEditModal();
+      renderTujuanFilter();
+      renderKPI();
+      renderAdminPanel();
+      renderHistory();
+      showToast('Perubahan transaksi disimpan.', 'success');
+    });
+
+    // Events: Autocomplete & Input Form
     el.namaBarang.addEventListener('focus', () => renderNamaSuggestions(el.namaBarang.value));
     el.namaBarang.addEventListener('input', () => {
       el.btnClearNama.classList.toggle('hidden', !el.namaBarang.value.trim());
@@ -636,12 +1210,12 @@
           keterangan: el.keterangan.value.trim()
         };
         const status = await postToSheet(payload);
-        records.unshift({ ...payload, status });
-        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        records.unshift({ ...payload, status, approval: normalizeApproval(null) });
+        safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
         const hit = findStockByName(namaBarang);
         if (hit) {
           hit.stok = Math.max(0, Number(hit.stok || 0) - jumlah);
-          localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
+          safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
         }
         el.entryForm.reset();
         el.satuan.value = 'pcs';
@@ -654,16 +1228,6 @@
       }
     });
 
-    el.historyBody.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-del]');
-      if (!btn) return;
-      records = records.filter((r) => r.id !== btn.getAttribute('data-del'));
-      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
-      renderTujuanFilter();
-      renderKPI();
-      renderHistory();
-    });
-
     el.btnSeedDemo.addEventListener('click', () => {
       records.unshift({
         id: 'DEMO-' + Date.now(),
@@ -674,57 +1238,55 @@
         satuan: 'pcs',
         noSuratJalan: 'SJ-DEMO-01',
         tujuan: 'Proyek A',
-        keterangan: 'Uji coba',
-        status: gasUrl ? 'synced' : 'local'
+        keterangan: 'Uji coba (menunggu approval Admin)',
+        status: gasUrl ? 'synced' : 'local',
+        approval: normalizeApproval(null)
       });
-      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+      safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       renderTujuanFilter();
       renderKPI();
       renderHistory();
+      if (isAdmin) renderAdminPanel();
+      showToast('Data uji coba ditambahkan ke antrean Admin (centang SPV & Lead untuk tampil di Riwayat).', 'info');
     });
 
     el.btnClearAll.addEventListener('click', () => {
+      if (!isAdmin) {
+        showToast('Aktifkan Mode Admin untuk menghapus semua riwayat.', 'warning');
+        openPinModal();
+        return;
+      }
       if (!window.confirm('Hapus semua riwayat lokal?')) return;
       records = [];
-      localStorage.setItem(STORAGE_KEYS.RECORDS, '[]');
+      safeSetStorage(STORAGE_KEYS.RECORDS, '[]');
       renderTujuanFilter();
       renderKPI();
       renderHistory();
+      renderAdminPanel();
     });
 
     el.btnExportCsv.addEventListener('click', () => {
-      const headers = ['ID', 'Timestamp', 'Kode_Barang', 'Nama_Barang', 'Jumlah', 'Satuan', 'No_Surat_Jalan', 'Tujuan', 'Keterangan', 'Status'];
-      const lines = [headers, ...records.map((r) => [
-        r.id, r.timestamp, r.kodeBarang, r.namaBarang, r.jumlah, r.satuan, r.noSuratJalan, r.tujuan, r.keterangan, r.status
-      ])].map((row) => row.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','));
+      const headers = ['ID', 'Timestamp', 'Kode_Barang', 'Nama_Barang', 'Jumlah', 'Satuan', 'No_Surat_Jalan', 'Tujuan', 'Keterangan', 'SPV', 'Lead_Warehouse', 'Status'];
+      const lines = [
+        headers,
+        ...getFilteredRecords().map((r) => [
+          r.id, r.timestamp, r.kodeBarang, r.namaBarang, r.jumlah, r.satuan,
+          r.noSuratJalan, r.tujuan, r.keterangan,
+          r.approval?.spv ? 'OK' : 'Pending',
+          r.approval?.lead ? 'OK' : 'Pending',
+          r.status || 'local'
+        ])
+      ].map((row) => row.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `barang-keluar-${getLocalDateKey(new Date())}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
     el.btnSyncStock.addEventListener('click', () => syncFromSheet(true));
-    el.btnPrintPdf.addEventListener('click', () => {
-      const parts = [];
-      const q = (el.searchInput.value || '').trim();
-      const from = el.filterDateFrom.value || '';
-      const to = el.filterDateTo.value || '';
-      const tujuan = el.filterTujuan.value || '';
-      if (q) parts.push(`Nama: "${q}"`);
-      if (from || to) parts.push(`Tanggal: ${from || 'awal'} s/d ${to || 'akhir'}`);
-      if (tujuan) parts.push(`Tujuan: ${tujuan}`);
-      if (el.printFilterSummary) {
-        el.printFilterSummary.textContent = `Filter: ${parts.length ? parts.join(' • ') : 'Semua data'} (${el.historyBody.children.length} baris)`;
-      }
-      if (el.printGeneratedAt) {
-        el.printGeneratedAt.textContent = `Dicetak pada: ${new Date().toLocaleString('id-ID')}`;
-      }
-      const prevTitle = document.title;
-      document.title = `Laporan-Barang-Keluar-${getLocalDateKey(new Date())}`;
-      window.print();
-      document.title = prevTitle;
-    });
     el.searchInput.addEventListener('input', renderHistory);
     el.filterDateFrom.addEventListener('change', renderHistory);
     el.filterDateTo.addEventListener('change', renderHistory);
@@ -749,8 +1311,8 @@
         return;
       }
       gasUrl = url;
-      if (gasUrl) localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
-      else localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      if (gasUrl) safeSetStorage(STORAGE_KEYS.GAS_URL, gasUrl);
+      else safeRemoveStorage(STORAGE_KEYS.GAS_URL);
       renderConnectionBadge();
       await syncFromSheet(true);
       el.settingsModal.classList.add('hidden');
@@ -759,23 +1321,26 @@
     el.btnClearUrl.addEventListener('click', () => {
       gasUrl = '';
       el.gasUrlInput.value = '';
-      localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      safeRemoveStorage(STORAGE_KEYS.GAS_URL);
       renderConnectionBadge();
       el.settingsModal.classList.add('hidden');
       el.settingsModal.classList.remove('flex');
       showToast('Kembali ke Mode Demo / Lokal.', 'warning');
     });
 
+    // Init
     updateClock();
     setInterval(updateClock, 1000);
     renderConnectionBadge();
+    if (activeView === 'admin' && !isAdmin) activeView = 'input';
+    syncAdminUI();
     setActiveView(activeView);
 
     (async () => {
       const remoteCfg = await loadRemoteConfig();
       if (remoteCfg && remoteCfg.gasUrl !== gasUrl) {
         gasUrl = remoteCfg.gasUrl;
-        localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+        safeSetStorage(STORAGE_KEYS.GAS_URL, gasUrl);
         renderConnectionBadge();
       }
       if (gasUrl && (!remoteCfg || remoteCfg.autoSync)) {
