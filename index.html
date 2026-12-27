@@ -21,8 +21,10 @@
       body { background: #fff !important; color: #0f172a !important; }
       header, #viewInput, #viewAdmin, #pinModal, #editModal, #settingsModal, #toastContainer, .no-print { display: none !important; }
       main { padding: 0 !important; max-width: 100% !important; }
-      #viewHistory { display: block !important; }
+      #viewHistory, #viewHistory.hidden { display: block !important; }
       #printHeader, #printApprovalFooter { display: grid !important; }
+      table { width: 100% !important; border-collapse: collapse !important; }
+      th, td { border: 1px solid #cbd5e1 !important; }
     }
   </style>
 </head>
@@ -94,16 +96,24 @@
 
         <form id="entryForm" class="mt-5 space-y-4" novalidate>
           <div class="relative">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
               <label for="namaBarang" class="block text-sm font-medium text-slate-700">
                 Nama Barang <span class="text-rose-600">*</span>
               </label>
               <span id="stockBadge" class="text-xs font-medium text-indigo-600"></span>
             </div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2" id="categoryFilterBar" aria-label="Filter Kategori Barang">
+              <button type="button" data-cat="" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition">Semua</button>
+              <button type="button" data-cat="Parts" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Parts</button>
+              <button type="button" data-cat="Piping" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Piping</button>
+              <button type="button" data-cat="Welder" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Welder</button>
+              <button type="button" data-cat="Civil" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Civil</button>
+              <button type="button" data-cat="Painting" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Painting</button>
+            </div>
             <div class="relative">
-              <input type="text" id="namaBarang" required autocomplete="off" placeholder="Ketik untuk mencari nama barang..." class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+              <input type="text" id="namaBarang" required autocomplete="off" placeholder="Ketik nama barang, kode (MT-PT-001), atau kategori..." class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
               <button type="button" id="btnClearNama" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">&times;</button>
-              <div id="namaSuggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 z-40"></div>
+              <div id="namaSuggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100 z-40"></div>
             </div>
           </div>
 
@@ -173,7 +183,7 @@
           <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian nama barang, filter tanggal/tujuan, ekspor CSV, dan cetak PDF</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnPrintPdf" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
+          <button type="button" id="btnPrintPdf" class="relative z-10 cursor-pointer px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
             Cetak / PDF
           </button>
           <button type="button" id="btnBackToInput" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
@@ -411,7 +421,7 @@
 
   <script>
     const STORAGE_KEYS = {
-      STOCK: 'entry_barang_keluar_stock_v1',
+      STOCK: 'entry_barang_keluar_stock_v2',
       RECORDS: 'entry_barang_keluar_records_v1',
       GAS_URL: 'entry_barang_keluar_gas_url_v1',
       ACTIVE_VIEW: 'entry_barang_keluar_active_view_v1',
@@ -419,12 +429,390 @@
       APPROVERS: 'entry_barang_keluar_approvers_v1'
     };
 
+    const CATEGORY_STYLES = {
+      Parts: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      Piping: 'bg-sky-50 text-sky-700 border-sky-200',
+      Welder: 'bg-amber-50 text-amber-700 border-amber-200',
+      Civil: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      Painting: 'bg-purple-50 text-purple-700 border-purple-200'
+    };
+
+    const NEXT_CODES = {
+      Parts: 'MT-PT-102',
+      Tools: 'MT-TL-001',
+      Piping: 'MT-PP-011',
+      Welder: 'MT-WL-015',
+      Civil: 'MT-CV-174',
+      Painting: 'MT-PN-060'
+    };
+
     const DEFAULT_STOCK = [
-      { kode: 'BRG-001', nama: 'Kabel NYM 3x2.5', satuan: 'roll', stok: 24 },
-      { kode: 'BRG-002', nama: 'MCB Schneider 6A', satuan: 'pcs', stok: 60 },
-      { kode: 'BRG-003', nama: 'Isolasi Listrik 3M', satuan: 'pcs', stok: 120 },
-      { kode: 'BRG-004', nama: 'Lampu LED 18W', satuan: 'unit', stok: 32 },
-      { kode: 'BRG-005', nama: 'Pipa PVC 3/4 inch', satuan: 'btg', stok: 85 }
+      // parts (MT-PT-001..101)
+      { kode: 'MT-PT-001', kategori: 'Parts', tanggal: '17/12/2026', nama: 'MCCB (18kA)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-002', kategori: 'Parts', tanggal: '17/12/2026', nama: 'MCCB (6kA)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-003', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (8380)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-004', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (840)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-005', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (5370)', merk: '-', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-006', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (6430)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-007', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (1609)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-008', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (8161)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-009', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (8415)', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-010', kategori: 'Parts', tanggal: '17/12/2026', nama: 'Fanbel (1065)', merk: '-', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-011', kategori: 'Parts', tanggal: '17/12/2026', nama: 'LED PJU Tenaga Surya', merk: 'ODEA', satuan: 'EA', stok: 6 },
+      { kode: 'MT-PT-012', kategori: 'Parts', tanggal: '17/12/2026', nama: 'EcoFit LED Tube Lamp (Lampu Tabung)', merk: 'Philips', satuan: 'EA', stok: 15 },
+      { kode: 'MT-PT-013', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (HH164-32430)', merk: 'Kubota', satuan: 'EA', stok: 7 },
+      { kode: 'MT-PT-014', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (1230A182)', merk: 'Mitsubishi', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-015', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (1770A338)', merk: 'Mitsubishi', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-016', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (J86-20080)', merk: 'Donaldson', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-017', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (140517050)', merk: 'Perkins', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-018', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (HH160-32093)', merk: 'Kubota', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-019', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FF5052)', merk: 'Fleetguard', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-020', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FF5135)', merk: 'Fleetguard', satuan: 'EA', stok: 8 },
+      { kode: 'MT-PT-021', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Lube Filter (LF3345)', merk: 'Fleetguard', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-022', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (1230A182)', merk: 'Mitsubishi', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-023', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (PM02P00009-2AT)', merk: 'Kobelco', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-024', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (119005-35151)', merk: 'Yanmar', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-025', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (BF5587-D)', merk: 'Baldwin', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-026', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (01174416)', merk: 'Deutz', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-027', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (P550587)', merk: 'Donaldson', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-028', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Warning Light', merk: '-', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-029', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Cutter Side (2412N279D1J2A)', merk: 'Kobelco', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-030', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Element Fuel Filter (1898162897A)', merk: 'Isuzu', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-031', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Quick Coupler', merk: 'IMA', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-032', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Small Pressure Regulator (LF26A) 1/2"', merk: 'Watts', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-033', kategori: 'Parts', tanggal: '15/12/2026', nama: 'LED Work Light / Lampu Tambang', merk: '-', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-034', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Insulating Varnish (Q03700)', merk: 'Insulak', satuan: 'CAN', stok: 3 },
+      { kode: 'MT-PT-035', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oli Mesran (0,8)', merk: 'Pertamina', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PT-036', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (P550048)', merk: 'Donaldson', satuan: 'EA', stok: 9 },
+      { kode: 'MT-PT-037', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (J8620080)', merk: 'Donaldson', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-038', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (J8621105D)', merk: 'Donaldson', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-039', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Air Filter (P181054)', merk: 'Donaldson', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-040', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Pre Filter / Fuel Filter (YN21P01068R100D)', merk: 'Kobelco', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-041', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Element Oil (15601-33020)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-042', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Element Filter (YN57V00012S002)', merk: 'Kobelco', satuan: 'EA', stok: 7 },
+      { kode: 'MT-PT-043', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Switch Assy, Oil Pressure (071800-0824)', merk: 'Denso', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-044', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Switch Disconnect Batrai', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-045', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Filter Solar (Racor)', merk: 'Parker', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-046', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FC-1003)', merk: 'Sakura', satuan: 'EA', stok: 6 },
+      { kode: 'MT-PT-047', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FC-1806)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-048', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FC-1004)', merk: 'Sakura', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-049', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (F-1004)', merk: 'Sakura', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-050', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FC-52040)', merk: 'Sakura', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-051', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-1012)', merk: 'Sakura', satuan: 'EA', stok: 6 },
+      { kode: 'MT-PT-052', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-6103)', merk: 'Sakura', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-053', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-13161)', merk: 'Sakura', satuan: 'EA', stok: 7 },
+      { kode: 'MT-PT-054', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-1404)', merk: 'Sakura', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-055', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-1005)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-056', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Oil Filter (C-1701)', merk: 'Sakura', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-057', kategori: 'Parts', tanggal: '15/12/2026', nama: 'Fuel Filter (FC-1804)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-058', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (AF 25553)', merk: 'Fleetguard', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-059', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (P828889)', merk: 'Donaldson', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-060', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Element Filter (YW11P01021P1-DK)', merk: 'Kobelco', satuan: 'EA', stok: 8 },
+      { kode: 'MT-PT-061', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Element Filter (P89332)', merk: 'Donaldson', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-062', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (A-1014)', merk: 'Sakura', satuan: 'EA', stok: 7 },
+      { kode: 'MT-PT-063', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (A-5628)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-064', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Element Air Cleaner (1500A608)', merk: 'Mitsubishi', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-065', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Element Air Cleaner (1500A098A)', merk: 'MMKSI', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-066', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Refresher Assy (7803A112A)', merk: 'MMKSI', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-067', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Filter (YN50V01015P3P)', merk: 'Kobelco', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-068', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Filter (YN50V01014P1P)', merk: 'Kobelco', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-069', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (P827653)', merk: 'Donaldson', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-070', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Element Filter Outer (YT11P00009S002-DK)', merk: 'Kobelco', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-071', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (A-8505)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-072', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Filter Udara Genset', merk: 'Denyo', satuan: 'EA', stok: 7 },
+      { kode: 'MT-PT-073', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Filter Solar (Racor)', merk: 'Parker', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-074', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Oil Filter (C-5715)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-075', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Air Filter (A-1014)', merk: 'Sakura', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-076', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Filter Fuel (LC21P01003R100JIL)', merk: 'Kobelco', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PT-077', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Fuel Element (YB02P00001-2)', merk: 'Kobelco', satuan: 'EA', stok: 15 },
+      { kode: 'MT-PT-078', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Fuel Filter (YB02P00001-2-DK)', merk: 'Kobelco', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-079', kategori: 'Parts', tanggal: '14/12/2026', nama: 'Fuel Filter (SFF0220)', merk: 'SF', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-080', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Element Kit (YR52V01004R300)', merk: 'Kobelco', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-081', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Air Filter (A-8505)', merk: 'Sakura', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-082', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (GA4030/4034)', merk: 'Bull', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-083', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (GA5020/GA6020)', merk: 'Bull', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-084', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (2314/GA4030)', merk: 'Makita', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-085', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (4776480)', merk: 'Makita', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-086', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (1.604.010.B7E)', merk: 'Bosch', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-087', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (4777330)', merk: 'Makita', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-088', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Angker Dinamo (GA4030)', merk: 'Benz Werkz', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-089', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Armature/Angker (LS1040)', merk: 'Bull', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PT-090', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Head Light (White)', merk: 'Fox', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-091', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Panel Meter', merk: 'AKL', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-092', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Bohlam (400W/645)', merk: 'Philips', satuan: 'PCS', stok: 7 },
+      { kode: 'MT-PT-093', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Braided Nylon Rope', merk: 'Power Tech', satuan: 'ROLL', stok: 1 },
+      { kode: 'MT-PT-094', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Tip Cleaner', merk: '-', satuan: 'EA', stok: 5 },
+      { kode: 'MT-PT-095', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Drill Twist (18)', merk: 'Nachi', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PT-096', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Weid Muller (SAUSI 4)', merk: '-', satuan: 'EA', stok: 8 },
+      { kode: 'MT-PT-097', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Mini Relay (22A)', merk: '-', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-098', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Mini Relay (15A)', merk: '-', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-099', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Electro Magnetic Relay (22A)', merk: '-', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-100', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Electro Magnetic Relay (15A)', merk: '-', satuan: 'EA', stok: 4 },
+      { kode: 'MT-PT-101', kategori: 'Parts', tanggal: '16/12/2026', nama: 'Timer Relay Omron (H3CR)', merk: 'Omron', satuan: 'EA', stok: 3 },
+
+      // piping (MT-PP-001..010)
+      { kode: 'MT-PP-001', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (LX0616M06)', merk: 'Golden Lion', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PP-002', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (EX0610M06)', merk: 'Lion Golden', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PP-003', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (MX0618M06)', merk: 'Lion Golden', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PP-004', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (DX0605M06)', merk: 'Lion Golden', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PP-005', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (CX0616M06)', merk: 'Lion Golden', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PP-006', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (FX0618M06)', merk: 'Lion Golden', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PP-007', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Carbide Rotary File (GX0618M06)', merk: 'Lion Golden', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PP-008', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Mirror Pick Up Tools', merk: 'Sands', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PP-009', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Tissue', merk: 'Nice', satuan: 'EA', stok: 15 },
+      { kode: 'MT-PP-010', kategori: 'Piping', tanggal: '14/12/2026', nama: 'Stone Pencil', merk: 'Perani', satuan: 'EA', stok: 24 },
+
+      // welder (MT-WL-001..014)
+      { kode: 'MT-WL-001', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Ground Clamp', merk: 'Lenco', satuan: 'EA', stok: 8 },
+      { kode: 'MT-WL-002', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Cable Connector (LC 40)', merk: 'Lenco', satuan: 'EA', stok: 7 },
+      { kode: 'MT-WL-003', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Electro Holder (Tang Las)', merk: 'Wipro', satuan: 'EA', stok: 1 },
+      { kode: 'MT-WL-004', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Welding Regulator (Argon)', merk: 'Max Yamato', satuan: 'EA', stok: 1 },
+      { kode: 'MT-WL-005', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Angle Grinder (4")', merk: 'Makita', satuan: 'EA', stok: 1 },
+      { kode: 'MT-WL-006', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Elektro No. 9', merk: '-', satuan: 'EA', stok: 81 },
+      { kode: 'MT-WL-007', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Elektro No. 10', merk: '-', satuan: 'EA', stok: 12 },
+      { kode: 'MT-WL-008', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Elektro No. 11', merk: '-', satuan: 'EA', stok: 20 },
+      { kode: 'MT-WL-009', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Elektro No. 12', merk: '-', satuan: 'EA', stok: 43 },
+      { kode: 'MT-WL-010', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Manual Gouging (Tang Las)', merk: 'Arcair', satuan: 'EA', stok: 1 },
+      { kode: 'MT-WL-011', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Konektor Kabel Las (Tipe: DKJ 50-70)', merk: '-', satuan: 'EA', stok: 8 },
+      { kode: 'MT-WL-012', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Konektor Socket Mesin Las', merk: '-', satuan: 'EA', stok: 34 },
+      { kode: 'MT-WL-013', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Welding Handle (315 FC)', merk: 'Victor', satuan: 'EA', stok: 2 },
+      { kode: 'MT-WL-014', kategori: 'Welder', tanggal: '12/12/2026', nama: 'Welding Handle (CA2460)', merk: 'Victor', satuan: 'EA', stok: 2 },
+
+      // civil (MT-CV-01..173)
+      { kode: 'MT-CV-01', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-02', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-03', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-04', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 5 },
+      { kode: 'MT-CV-05', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-06', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 13 },
+      { kode: 'MT-CV-07', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-08', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 4 },
+      { kode: 'MT-CV-09', kategori: 'Civil', nama: 'STEEL PLATE 1,2 X 2,4 METER', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-10', kategori: 'Civil', nama: 'STEEL PLATE BAR', satuan: 'BATANG', stok: 4 },
+      { kode: 'MT-CV-11', kategori: 'Civil', nama: 'STEEL PLATE BAR', satuan: 'BATANG', stok: 2 },
+      { kode: 'MT-CV-12', kategori: 'Civil', nama: 'CHECKERED PLATE CARBON', satuan: 'SHEET', stok: 29 },
+      { kode: 'MT-CV-13', kategori: 'Civil', nama: 'CHECKERED PLATE CARBON', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-14', kategori: 'Civil', nama: 'CHECKERED PLATE CARBON', satuan: 'SHEET', stok: 0 },
+      { kode: 'MT-CV-15', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 2 },
+      { kode: 'MT-CV-16', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-17', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-18', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-19', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-20', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 5 },
+      { kode: 'MT-CV-21', kategori: 'Civil', nama: 'STEEL WF @ 6 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-22', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 2 },
+      { kode: 'MT-CV-23', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-24', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-25', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-26', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-27', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 2 },
+      { kode: 'MT-CV-28', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-29', kategori: 'Civil', nama: 'STEEL HOLLOW', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-30', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-31', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-32', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-33', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-34', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 1 },
+      { kode: 'MT-CV-35', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-36', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-37', kategori: 'Civil', nama: 'STEEL UNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-38', kategori: 'Civil', nama: 'STEEL CNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-39', kategori: 'Civil', nama: 'STEEL CNP', satuan: 'BATANG', stok: 3 },
+      { kode: 'MT-CV-40', kategori: 'Civil', nama: 'STEEL CNP', satuan: 'BATANG', stok: 10 },
+      { kode: 'MT-CV-41', kategori: 'Civil', nama: 'STEEL CNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-42', kategori: 'Civil', nama: 'STEEL CNP', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-43', kategori: 'Civil', nama: 'STEEL CNP HDG', satuan: 'BATANG', stok: 5 },
+      { kode: 'MT-CV-44', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-45', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-46', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-47', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-48', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-49', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-50', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-51', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-52', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 4 },
+      { kode: 'MT-CV-53', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-54', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 3 },
+      { kode: 'MT-CV-55', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 9 },
+      { kode: 'MT-CV-56', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-57', kategori: 'Civil', nama: 'ANGLE STEEL', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-58', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-59', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-60', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-61', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-62', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-63', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-64', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-65', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-66', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-67', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-68', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-69', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-70', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-71', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-72', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-73', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-74', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-75', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 30 },
+      { kode: 'MT-CV-76', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 10 },
+      { kode: 'MT-CV-77', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-78', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-79', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-80', kategori: 'Civil', nama: 'CHEMICAL ANCHOR BOLT', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-81', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 21 },
+      { kode: 'MT-CV-82', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 37 },
+      { kode: 'MT-CV-83', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 46 },
+      { kode: 'MT-CV-84', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 10 },
+      { kode: 'MT-CV-85', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 24 },
+      { kode: 'MT-CV-86', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 6 },
+      { kode: 'MT-CV-87', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 19 },
+      { kode: 'MT-CV-88', kategori: 'Civil', nama: 'ANCHOR L HDG', satuan: 'EA', stok: 32 },
+      { kode: 'MT-CV-89', kategori: 'Civil', nama: 'ANCHOR L CARBON', satuan: 'EA', stok: 23 },
+      { kode: 'MT-CV-90', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 100 },
+      { kode: 'MT-CV-91', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-92', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-93', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-94', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-95', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-96', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-97', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-98', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-99', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-100', kategori: 'Civil', nama: 'HEX BOLT HDG 8.8 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-101', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-102', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-103', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-104', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 8 },
+      { kode: 'MT-CV-105', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-106', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-107', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-108', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-109', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-110', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-111', kategori: 'Civil', nama: 'HEX BOLT HDG A325 SINGLE WASHER', satuan: 'SET', stok: 0 },
+      { kode: 'MT-CV-112', kategori: 'Civil', nama: 'TURNBUCKLE HDG TYPE EYE - EYE', satuan: 'EA', stok: 10 },
+      { kode: 'MT-CV-113', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-114', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-115', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 1 },
+      { kode: 'MT-CV-116', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-117', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-118', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-119', kategori: 'Civil', nama: 'STEEL REBAR @ 12 METER', satuan: 'BATANG', stok: 1 },
+      { kode: 'MT-CV-120', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 34 },
+      { kode: 'MT-CV-121', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-122', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 85 },
+      { kode: 'MT-CV-123', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 13 },
+      { kode: 'MT-CV-124', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 4 },
+      { kode: 'MT-CV-125', kategori: 'Civil', nama: 'STEEL DEFORMED BAR @ 12 METER', satuan: 'BATANG', stok: 0 },
+      { kode: 'MT-CV-126', kategori: 'Civil', nama: 'BRC FENCE HDG H=1,5 M L.2,4 M', satuan: 'BATANG', stok: 14 },
+      { kode: 'MT-CV-127', kategori: 'Civil', nama: 'BRC POST FENCE HDG H. 2 M', satuan: 'BATANG', stok: 18 },
+      { kode: 'MT-CV-128', kategori: 'Civil', nama: 'SINGLE DOOR C/W BRC H.1,5 M L. 1 M', satuan: 'EA', stok: 1 },
+      { kode: 'MT-CV-129', kategori: 'Civil', nama: 'TENSION WIRE FENCE @ 100 MTR', satuan: 'ROLL', stok: 2 },
+      { kode: 'MT-CV-130', kategori: 'Civil', nama: 'TENSION WIRE FENCE', satuan: 'ROLL', stok: 9 },
+      { kode: 'MT-CV-131', kategori: 'Civil', nama: 'BARBED WIRE P.10 M', satuan: 'ROLL', stok: 6 },
+      { kode: 'MT-CV-132', kategori: 'Civil', nama: 'RAZOR WIRE BTO 22 @7 METER', satuan: 'ROLL', stok: 4 },
+      { kode: 'MT-CV-133', kategori: 'Civil', nama: 'CAP PIPE TIANG PAGAR', satuan: 'EA', stok: 28 },
+      { kode: 'MT-CV-134', kategori: 'Civil', nama: 'CAP PIPE TIANG PAGAR', satuan: 'EA', stok: 10 },
+      { kode: 'MT-CV-135', kategori: 'Civil', nama: 'PAGAR HARMONICA / CHAIN LINK FENCE, GREEN PVC H.1,9 L.25 MTR', satuan: 'ROLL', stok: 7 },
+      { kode: 'MT-CV-136', kategori: 'Civil', nama: 'TIANG PAGAR HARMONICA', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-137', kategori: 'Civil', nama: 'TIANGG PAGAR EXSPANDED', satuan: 'EA', stok: 0 },
+      { kode: 'MT-CV-138', kategori: 'Civil', nama: 'TIANG PAGAR SUDUT EXSPANDED', satuan: 'EA', stok: 2 },
+      { kode: 'MT-CV-139', kategori: 'Civil', nama: 'GRATING SERRATED BAR', satuan: 'EA', stok: 1 },
+      { kode: 'MT-CV-140', kategori: 'Civil', nama: 'GRATING SERRATED BAR', satuan: 'EA', stok: 27 },
+      { kode: 'MT-CV-141', kategori: 'Civil', nama: 'GRATING FRP MOULDED 40 X 1000 MM YELLOW', satuan: 'SHEET', stok: 3 },
+      { kode: 'MT-CV-142', kategori: 'Civil', nama: 'GRATING FRP MOULDED 40 X 1000 MM YELLOW', satuan: 'SHEET', stok: 2 },
+      { kode: 'MT-CV-143', kategori: 'Civil', nama: 'BENDING WIRE / KAWAT BENDRAT @ 25 KG', satuan: 'ROLL', stok: 28 },
+      { kode: 'MT-CV-144', kategori: 'Civil', nama: 'NAIL / PAKU @ 20 KG', satuan: 'BOX', stok: 2 },
+      { kode: 'MT-CV-145', kategori: 'Civil', nama: 'NAIL / PAKU @ 20 KG', satuan: 'BOX', stok: 2 },
+      { kode: 'MT-CV-146', kategori: 'Civil', nama: 'NAIL / PAKU @ 20 KG', satuan: 'BOX', stok: 2 },
+      { kode: 'MT-CV-147', kategori: 'Civil', nama: 'NAIL / PAKU @ 20 KG', satuan: 'BOX', stok: 0 },
+      { kode: 'MT-CV-148', kategori: 'Civil', nama: 'GRC BOARD', satuan: 'SHEET', stok: 12 },
+      { kode: 'MT-CV-149', kategori: 'Civil', nama: 'GRC LISPLANG', satuan: 'SHEET', stok: 33 },
+      { kode: 'MT-CV-150', kategori: 'Civil', nama: 'HOLLOW BAJA RINGAN', satuan: 'BATANG', stok: 34 },
+      { kode: 'MT-CV-151', kategori: 'Civil', nama: 'PIPE CONDUIT BLUE PN10', satuan: 'METER', stok: 1400 },
+      { kode: 'MT-CV-152', kategori: 'Civil', nama: 'PIPE CONDUIT BLUE PN10', satuan: 'METER', stok: 2000 },
+      { kode: 'MT-CV-153', kategori: 'Civil', nama: 'PIPE CONDUIT RED PN10', satuan: 'METER', stok: 1000 },
+      { kode: 'MT-CV-154', kategori: 'Civil', nama: 'PIPE CONDUIT RED PN10', satuan: 'METER', stok: 50 },
+      { kode: 'MT-CV-155', kategori: 'Civil', nama: 'MARKER TAPE FOR CABLE UNDERGROUND BLUE', satuan: 'ROLL', stok: 2 },
+      { kode: 'MT-CV-156', kategori: 'Civil', nama: 'TENGUARD STORAGE WHITE', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-157', kategori: 'Civil', nama: 'PENGUARD SPECIAL GREY A', satuan: 'LITER', stok: 345 },
+      { kode: 'MT-CV-158', kategori: 'Civil', nama: 'PENGUARD HB STD038 GREY A', satuan: 'LITER', stok: 500 },
+      { kode: 'MT-CV-159', kategori: 'Civil', nama: 'JOTAMASTIC 90 BASE I GREY', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-160', kategori: 'Civil', nama: 'JOTAMASTIC 90 BASE I LIGHT GREY', satuan: 'LITER', stok: 15 },
+      { kode: 'MT-CV-161', kategori: 'Civil', nama: 'MARATHON XHB STD038 GREY A', satuan: 'LITER', stok: 40 },
+      { kode: 'MT-CV-162', kategori: 'Civil', nama: 'THINNER NO 17', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-163', kategori: 'Civil', nama: 'THINNER NO 17', satuan: 'LITER', stok: 100 },
+      { kode: 'MT-CV-164', kategori: 'Civil', nama: 'HARDTOP XP II BASE 1A LIGHT GREY', satuan: 'LITER', stok: 180 },
+      { kode: 'MT-CV-165', kategori: 'Civil', nama: 'HARDTOP XP II BASE 1A LIGHT GREY', satuan: 'LITER', stok: 15 },
+      { kode: 'MT-CV-166', kategori: 'Civil', nama: 'HARDTOP XP II BASE 2A PEBBLE GREY', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-167', kategori: 'Civil', nama: 'HARDTOP XP II BASE 2A PEBBLE GREY', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-168', kategori: 'Civil', nama: 'HARDTOP XP II BASE 1A CREME', satuan: 'LITER', stok: 10 },
+      { kode: 'MT-CV-169', kategori: 'Civil', nama: 'HARDTOP XP II BASE 5A CANARY', satuan: 'LITER', stok: 5 },
+      { kode: 'MT-CV-170', kategori: 'Civil', nama: 'HARDTOP XP II BASE 3A FLAME RED', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-171', kategori: 'Civil', nama: 'THINNER NO.10', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-172', kategori: 'Civil', nama: 'THINNER A', satuan: 'LITER', stok: 0 },
+      { kode: 'MT-CV-173', kategori: 'Civil', nama: 'THINNER B', satuan: 'LITER', stok: 0 },
+
+      // painting (MT-PN-001..059)
+      { kode: 'MT-PN-001', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Base 1A (16L)', merk: 'Jotun', satuan: 'CAN', stok: 2 },
+      { kode: 'MT-PN-002', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Penguard HB STD 038 (Grey A) (16L)', merk: 'Jotun', satuan: 'CAN', stok: 17 },
+      { kode: 'MT-PN-003', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Penguard Special Grey A (16L)', merk: 'Jotun', satuan: 'CAN', stok: 19 },
+      { kode: 'MT-PN-004', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Penguard Comp. B (4L)', merk: 'Jotun', satuan: 'CAN', stok: 33 },
+      { kode: 'MT-PN-005', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop AX Base 1A (Cream) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 10 },
+      { kode: 'MT-PN-006', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop AX Base 1A (Light Grey) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 5 },
+      { kode: 'MT-PN-007', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Base 1A (Traffic White) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 2 },
+      { kode: 'MT-PN-008', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Base 1A (Light Grey) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-009', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Base 2A (Pebble Grey) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-010', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop AX Base 5A (Canary Yellow) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-011', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Base 3A (Flame Red) (4L)', merk: 'Jotun', satuan: 'CAN', stok: 3 },
+      { kode: 'MT-PN-012', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP Alu Pergoob A (3,6L)', merk: 'Jotun', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-013', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP Comp. B (2,2L)', merk: 'Jotun', satuan: 'CAN', stok: 7 },
+      { kode: 'MT-PN-014', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop AX Comp. B (1L)', merk: 'Jotun', satuan: 'CAN', stok: 3 },
+      { kode: 'MT-PN-015', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Penguard Comp. B (1L)', merk: 'Jotun', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-016', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Hardtop XP II Comp. B (0,56L)', merk: 'Jotun', satuan: 'CAN', stok: 6 },
+      { kode: 'MT-PN-017', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Jotaplast (New White) (25kg)', merk: 'Jotun', satuan: 'CAN', stok: 4 },
+      { kode: 'MT-PN-018', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Eco Emulsion Base A (5kg)', merk: 'Propan', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-019', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Chemical Solution (25L)', merk: 'eon', satuan: 'CAN', stok: 8 },
+      { kode: 'MT-PN-020', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Oscar Cardium Grease', merk: 'Oscar', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-021', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Estoform OB (20L)', merk: 'Estop', satuan: 'CAN', stok: 2 },
+      { kode: 'MT-PN-022', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Ultraproof UPR-960 Base A (20kg)', merk: 'Propan', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-023', kategori: 'Painting', tanggal: '19/12/2026', nama: 'Oli (10) (20L)', merk: '-', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-024', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Epoxy Spray Paint', merk: 'Pioner', satuan: 'CAN', stok: 5 },
+      { kode: 'MT-PN-025', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Seal Tape 1/2"', merk: 'Onda', satuan: 'EA', stok: 86 },
+      { kode: 'MT-PN-026', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Spare Blades', merk: 'Kenko', satuan: 'EA', stok: 240 },
+      { kode: 'MT-PN-027', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Paint Marker White', merk: 'Snowman', satuan: 'EA', stok: 75 },
+      { kode: 'MT-PN-028', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Paint Marker Red', merk: 'Snowman', satuan: 'EA', stok: 6 },
+      { kode: 'MT-PN-029', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Spray Gun Cup (105C EXP)', merk: 'Meidi', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PN-030', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Spray Gun Cup (F-75) 750ml', merk: 'Meidi', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PN-031', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Sikat Kuning', merk: 'Eagle', satuan: 'EA', stok: 20 },
+      { kode: 'MT-PN-032', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Kape Ganggang Kayu 2"', merk: '-', satuan: 'EA', stok: 48 },
+      { kode: 'MT-PN-033', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Kuas 2"', merk: '-', satuan: 'EA', stok: 36 },
+      { kode: 'MT-PN-034', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Amplas Kasar', merk: 'Win', satuan: 'ROLL', stok: 3 },
+      { kode: 'MT-PN-035', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Isolasi Coklat', merk: 'Daimaru', satuan: 'EA', stok: 69 },
+      { kode: 'MT-PN-036', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Isolasi Bening', merk: 'Daimaru', satuan: 'EA', stok: 3 },
+      { kode: 'MT-PN-037', kategori: 'Painting', tanggal: '14/12/2026', nama: '4 Way Key', merk: '-', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PN-038', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Rapid Steel Epoxy', merk: 'Araldite', satuan: 'CAN', stok: 4 },
+      { kode: 'MT-PN-039', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Airless Spray Gun', merk: 'Graco', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PN-040', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Super Red Silicon', merk: '-', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-041', kategori: 'Painting', tanggal: '14/12/2026', nama: 'PU Foam', merk: '-', satuan: 'CAN', stok: 2 },
+      { kode: 'MT-PN-042', kategori: 'Painting', tanggal: '14/12/2026', nama: 'PU Foam Hitam', merk: 'V-Tech', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-043', kategori: 'Painting', tanggal: '14/12/2026', nama: 'WD-40', merk: 'LX-160', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-044', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Starplex EP.2', merk: 'Delo', satuan: 'CAN', stok: 7 },
+      { kode: 'MT-PN-045', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Tape Denso (2")', merk: '-', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PN-046', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Molykote', merk: 'DuPont', satuan: 'CAN', stok: 3 },
+      { kode: 'MT-PN-047', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Tinta Bak', merk: '-', satuan: 'CAN', stok: 12 },
+      { kode: 'MT-PN-048', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Acrylic Epoxy "Red"', merk: 'London', satuan: 'CAN', stok: 1 },
+      { kode: 'MT-PN-049', kategori: 'Painting', tanggal: '14/12/2026', nama: 'UB Tape', merk: 'Jayaboard', satuan: 'EA', stok: 2 },
+      { kode: 'MT-PN-050', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Pylox Black', merk: 'Nippon Paint', satuan: 'CAN', stok: 3 },
+      { kode: 'MT-PN-051', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Fiberglass (White)', merk: '-', satuan: 'ROLL', stok: 6 },
+      { kode: 'MT-PN-052', kategori: 'Painting', tanggal: '14/12/2026', nama: 'PVC Isolation Tape 3/4 x 30m', merk: 'Nitto', satuan: 'EA', stok: 6 },
+      { kode: 'MT-PN-053', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Scotch Rubber Tape 3/4"', merk: '3M', satuan: 'EA', stok: 1 },
+      { kode: 'MT-PN-054', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Wrapping Tape Polyken Hitam', merk: '-', satuan: 'ROLL', stok: 63 },
+      { kode: 'MT-PN-055', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Wrapping Tape Polyken Putih', merk: '-', satuan: 'ROLL', stok: 40 },
+      { kode: 'MT-PN-056', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Liquid Adhesive (1027)', merk: '-', satuan: 'CAN', stok: 45 },
+      { kode: 'MT-PN-057', kategori: 'Painting', tanggal: '14/12/2026', nama: 'RJ Glue', merk: '-', satuan: 'CAN', stok: 58 },
+      { kode: 'MT-PN-058', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Accu Zuur (1L)', merk: 'Fajar', satuan: 'BOTOL', stok: 5 },
+      { kode: 'MT-PN-059', kategori: 'Painting', tanggal: '14/12/2026', nama: 'Accu Zuur (1,5L)', merk: 'Fajar', satuan: 'BOTOL', stok: 3 }
     ];
 
     // Daftar pilihan penanggung jawab approval (bisa dicentang oleh Admin)
@@ -561,6 +949,7 @@
     let approvers = loadJson(STORAGE_KEYS.APPROVERS, { spv: '', lead: '' });
     let gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || '').trim();
     let activeView = safeGetStorage(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
+    let selectedCategory = '';
     let isAdmin = false;
     let isSubmitting = false;
 
@@ -667,28 +1056,90 @@
 
     function findStockByName(name) {
       const q = String(name || '').trim().toLowerCase();
-      return q ? stockList.find((s) => String(s.nama || '').toLowerCase() === q) || null : null;
+      if (!q) return null;
+      return stockList.find((s) => String(s.nama || '').toLowerCase() === q)
+        || stockList.find((s) => String(s.kode || '').toLowerCase() === q)
+        || null;
+    }
+
+    function getCategoryBadgeClass(cat) {
+      return CATEGORY_STYLES[cat] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function sortStockByCategory(list) {
+      const order = ['Parts', 'Piping', 'Welder', 'Civil', 'Painting'];
+      return [...list].sort((a, b) => {
+        const ia = order.indexOf(a.kategori || '');
+        const ib = order.indexOf(b.kategori || '');
+        const ra = ia === -1 ? 99 : ia;
+        const rb = ib === -1 ? 99 : ib;
+        if (ra !== rb) return ra - rb;
+        return String(a.kode || '').localeCompare(String(b.kode || ''), undefined, { numeric: true });
+      });
     }
 
     function renderNamaSuggestions(query = '') {
       const q = String(query || '').trim().toLowerCase();
-      const matches = q ? stockList.filter((s) => String(s.nama || '').toLowerCase().includes(q)) : stockList;
-      if (!matches.length) return el.namaSuggestions.classList.add('hidden');
-      el.namaSuggestions.innerHTML = matches.map((s) => `
-        <button type="button" data-nama="${escapeHtml(s.nama)}" class="w-full px-3.5 py-2.5 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-medium text-slate-900">${escapeHtml(s.nama)}</div>
-            <div class="text-xs text-slate-500">Kode: ${escapeHtml(s.kode || '-')} • ${escapeHtml(s.satuan || 'pcs')}</div>
-          </div>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Stok: ${Number(s.stok || 0)}</span>
-        </button>
-      `).join('');
+      const sorted = sortStockByCategory(stockList);
+      const base = selectedCategory
+        ? sorted.filter((s) => String(s.kategori || '').toLowerCase() === selectedCategory.toLowerCase())
+        : sorted;
+      const matches = (q
+        ? base.filter((s) =>
+            String(s.nama || '').toLowerCase().includes(q) ||
+            String(s.kode || '').toLowerCase().includes(q) ||
+            String(s.kategori || '').toLowerCase().includes(q) ||
+            String(s.merk || '').toLowerCase().includes(q)
+          )
+        : base).slice(0, 60);
+
+      if (!matches.length) {
+        const nextHint = selectedCategory && NEXT_CODES[selectedCategory]
+          ? ` (Kode berikutnya: ${NEXT_CODES[selectedCategory]})`
+          : '';
+        el.namaSuggestions.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-500">Tidak ada barang cocok${escapeHtml(nextHint)}.</div>`;
+        el.namaSuggestions.classList.remove('hidden');
+        return;
+      }
+
+      const groupedHtml = [];
+      let currentCat = '';
+      matches.forEach((s) => {
+        const cat = s.kategori || 'Umum';
+        if (!selectedCategory && cat !== currentCat) {
+          currentCat = cat;
+          const nextCode = NEXT_CODES[cat] ? ` • Next: ${NEXT_CODES[cat]}` : '';
+          groupedHtml.push(
+            `<div class="px-3.5 py-1.5 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600 sticky top-0 z-10">${escapeHtml(cat)}${escapeHtml(nextCode)}</div>`
+          );
+        }
+        const merk = s.merk && s.merk !== '-' ? ` • ${s.merk}` : '';
+        groupedHtml.push(`
+          <button type="button" data-kode="${escapeHtml(s.kode)}" data-nama="${escapeHtml(s.nama)}" class="w-full px-3.5 py-2.5 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium text-slate-900 truncate">${escapeHtml(s.nama)}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getCategoryBadgeClass(cat)}">${escapeHtml(cat)}</span>
+              </div>
+              <div class="text-xs text-slate-500 truncate">Kode: ${escapeHtml(s.kode || '-')}${escapeHtml(merk)} • ${escapeHtml(s.satuan || 'EA')}</div>
+            </div>
+            <span class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${Number(s.stok || 0) === 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-700'}">Stok: ${Number(s.stok || 0)}</span>
+          </button>
+        `);
+      });
+
+      el.namaSuggestions.innerHTML = groupedHtml.join('');
       el.namaSuggestions.classList.remove('hidden');
     }
 
     function updateStockBadge() {
-      const item = findStockByName(el.namaBarang.value);
-      el.stockBadge.textContent = item ? `Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'pcs'}` : '';
+      const item = findStockByName(el.namaBarang.value) || stockList.find((s) => String(s.kode || '').toLowerCase() === String(el.kodeBarang.value || '').trim().toLowerCase());
+      if (!item) {
+        el.stockBadge.textContent = selectedCategory && NEXT_CODES[selectedCategory] ? `Next: ${NEXT_CODES[selectedCategory]}` : '';
+        return;
+      }
+      const cat = item.kategori ? `[${item.kategori}] ` : '';
+      el.stockBadge.textContent = `${cat}Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'EA'}`;
     }
 
     function getLocalDateKey(iso) {
@@ -704,19 +1155,6 @@
       el.filterTujuan.innerHTML = '<option value="">Semua Tujuan / Penerima</option>' +
         Array.from(set).sort().map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       if (set.has(prev)) el.filterTujuan.value = prev;
-    }
-
-    function renderKPI() {
-      const today = getLocalDateKey(new Date());
-      const todayRecs = records.filter((r) => getLocalDateKey(r.timestamp) === today);
-      el.kpiTodayCount.textContent = String(todayRecs.length);
-      el.kpiTodaySub.textContent = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-      el.kpiTotalCount.textContent = String(records.length);
-      const totalUnits = records.reduce((a, r) => a + (Number(r.jumlah) || 0), 0);
-      el.kpiTotalUnits.textContent = totalUnits.toLocaleString('id-ID');
-      const low = stockList.filter((s) => Number(s.stok || 0) <= 25);
-      el.kpiLowStockCount.textContent = String(low.length);
-      el.kpiLowStockSub.textContent = low.length ? low.map((s) => s.nama).slice(0, 2).join(', ') : 'Ambang batas <= 25 unit';
     }
 
     function getFilteredRecords() {
@@ -976,8 +1414,22 @@
     el.btnGoHistory.addEventListener('click', () => setActiveView('history'));
     el.btnBackToInput.addEventListener('click', () => setActiveView('input'));
     el.btnPrintPdf.addEventListener('click', () => {
-      updatePrintApprovalFooter(getFilteredRecords());
-      window.print();
+      const filtered = getFilteredRecords();
+      if (!filtered.length) {
+        showToast('Belum ada data riwayat yang ter-approve (SPV & Lead) untuk dicetak.', 'warning');
+        return;
+      }
+      updatePrintApprovalFooter(filtered);
+      setTimeout(() => {
+        try {
+          if (window.self !== window.top) {
+            showToast('Mode Preview memblokir pop-up cetak. Buka file di tab baru lalu tekan Ctrl/Cmd + P.', 'info');
+          }
+          window.print();
+        } catch {
+          showToast('Browser memblokir dialog cetak. Gunakan Ctrl/Cmd + P.', 'error');
+        }
+      }, 60);
     });
 
     el.btnClosePin?.addEventListener('click', closePinModal);
@@ -1118,21 +1570,6 @@
     el.btnCloseEdit?.addEventListener('click', closeEditModal);
     el.btnCancelEdit?.addEventListener('click', closeEditModal);
     el.editForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const id = el.editTrxId.value;
-      const trx = records.find((r) => r.id === id);
-      if (!trx) return;
-      const nextJumlah = Number(el.editJumlah.value);
-      if (!el.editNamaBarang.value.trim() || !Number.isFinite(nextJumlah) || nextJumlah <= 0) {
-        return showToast('Nama barang dan jumlah harus valid.', 'error');
-      }
-      trx.kodeBarang = el.editKodeBarang.value.trim();
-      trx.namaBarang = el.editNamaBarang.value.trim();
-      trx.jumlah = nextJumlah;
-      trx.satuan = el.editSatuan.value.trim() || 'pcs';
-      trx.noSuratJalan = el.editNoSuratJalan.value.trim();
-      trx.tujuan = el.editTujuan.value.trim();
       trx.keterangan = el.editKeterangan.value.trim();
       safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       closeEditModal();
@@ -1143,7 +1580,21 @@
       showToast('Perubahan transaksi disimpan.', 'success');
     });
 
-    // Events: Autocomplete & Input Form
+    // Events: Category filter, Autocomplete & Input Form
+    document.getElementById('categoryFilterBar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pill[data-cat]');
+      if (!btn) return;
+      selectedCategory = btn.getAttribute('data-cat') || '';
+      document.querySelectorAll('#categoryFilterBar .cat-pill').forEach((pill) => {
+        const active = (pill.getAttribute('data-cat') || '') === selectedCategory;
+        pill.className = active
+          ? 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition'
+          : 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      renderNamaSuggestions(el.namaBarang.value);
+      updateStockBadge();
+    });
+
     el.namaBarang.addEventListener('focus', () => renderNamaSuggestions(el.namaBarang.value));
     el.namaBarang.addEventListener('input', () => {
       el.btnClearNama.classList.toggle('hidden', !el.namaBarang.value.trim());
@@ -1151,7 +1602,7 @@
       const hit = findStockByName(el.namaBarang.value);
       if (hit) {
         el.kodeBarang.value = hit.kode;
-        el.satuan.value = hit.satuan || 'pcs';
+        el.satuan.value = hit.satuan || 'EA';
       }
       updateStockBadge();
     });
@@ -1159,11 +1610,12 @@
       const btn = e.target.closest('[data-nama]');
       if (!btn) return;
       const nama = btn.getAttribute('data-nama');
+      const kode = btn.getAttribute('data-kode');
       el.namaBarang.value = nama;
-      const hit = findStockByName(nama);
+      const hit = stockList.find((s) => s.kode === kode && s.nama === nama) || findStockByName(nama);
       if (hit) {
         el.kodeBarang.value = hit.kode;
-        el.satuan.value = hit.satuan || 'pcs';
+        el.satuan.value = hit.satuan || 'EA';
       }
       el.btnClearNama.classList.remove('hidden');
       el.namaSuggestions.classList.add('hidden');
@@ -1171,11 +1623,12 @@
     });
     el.btnClearNama.addEventListener('click', () => {
       el.namaBarang.value = '';
+      el.kodeBarang.value = '';
       el.btnClearNama.classList.add('hidden');
-      el.stockBadge.textContent = '';
+      updateStockBadge();
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions')) {
+      if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions') && !e.target.closest('#categoryFilterBar')) {
         el.namaSuggestions.classList.add('hidden');
       }
     });
