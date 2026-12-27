@@ -9,31 +9,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    .toast-enter {
-      animation: toastIn 0.25s ease-out forwards;
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
     @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-  <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <!-- Icon Box Out -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
@@ -51,60 +39,30 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Jam & Tanggal Realtime -->
-        <div
-          id="realtimeClock"
-          title="Tanggal dan waktu realtime lokal"
-          class="hidden xl:flex flex-col items-end px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 leading-tight"
-        >
+        <div id="realtimeClock" class="hidden sm:flex flex-col items-end px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 leading-tight">
           <span id="clockTime" class="text-xs font-bold text-slate-900 tabular-nums">--:--:--</span>
           <span id="clockDate" class="text-[11px] text-slate-500">Memuat waktu...</span>
         </div>
 
-        <!-- Switcher Halaman Terpisah: Input vs Riwayat / Dashboard -->
         <nav aria-label="Navigasi Halaman" class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
-          <button
-            type="button"
-            id="navViewInput"
-            aria-current="page"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
+          <button type="button" id="navViewInput" aria-current="page" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">
             <span>Form Input</span>
           </button>
-          <button
-            type="button"
-            id="navViewHistory"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span>Riwayat & Dashboard</span>
+          <button type="button" id="navViewHistory" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+            <span>Riwayat &amp; Dashboard</span>
           </button>
         </nav>
 
-        <button
-          type="button"
-          id="btnOpenSettings"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.99] transition shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+        <button type="button" id="btnOpenSettings" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
           <span>Koneksi Sheet</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- HALAMAN 1: INPUT / ENTRY BARANG KELUAR -->
-    <section id="viewInput" aria-label="Halaman Form Input" class="max-w-3xl mx-auto w-full space-y-4">
+    <!-- HALAMAN 1: INPUT -->
+    <section id="viewInput" class="max-w-3xl mx-auto w-full space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
@@ -112,28 +70,16 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cari nama barang untuk auto-fill kode, satuan, dan sisa stok</p>
           </div>
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              id="btnResetForm"
-              class="text-xs font-medium text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 transition"
-            >
+            <button type="button" id="btnResetForm" class="text-xs font-medium text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 transition">
               Reset Form
             </button>
-            <button
-              type="button"
-              id="btnGoHistory"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition"
-            >
-              <span>Buka Halaman Riwayat</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+            <button type="button" id="btnGoHistory" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+              Buka Halaman Riwayat &rarr;
             </button>
           </div>
         </div>
 
         <form id="entryForm" class="mt-5 space-y-4" novalidate>
-          <!-- Autocomplete / Pencarian Berdasarkan Nama Barang -->
           <div class="relative">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label for="namaBarang" class="block text-sm font-medium text-slate-700">
@@ -142,33 +88,29 @@
               <span id="stockBadge" class="text-xs font-medium text-indigo-600"></span>
             </div>
             <div class="relative">
-              <input
-                type="text"
-                id="namaBarang"
-                required
-                autocomplete="off"
-                placeholder="Ketik untuk mencari nama barang..."
-                class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
-              <button
-                type="button"
-                id="btnClearNama"
-                title="Bersihkan nama barang"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-              <div
-                id="namaSuggestions"
-                class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 z-40"
-              ></div>
+              <input type="text" id="namaBarang" required autocomplete="off" placeholder="Ketik untuk mencari nama barang..." class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+              <button type="button" id="btnClearNama" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">&times;</button>
+              <div id="namaSuggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100 z-40"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="kodeBarang" class="block text-sm font-medium text-slate-700 mb-1.5">Kode Barang</label>
+              <input type="text" id="kodeBarang" placeholder="BRG-001" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+            </div>
+            <div>
+              <label for="jumlah" class="block text-sm font-medium text-slate-700 mb-1.5">Jumlah <span class="text-rose-600">*</span></label>
+              <input type="number" id="jumlah" min="0.01" step="any" required placeholder="0" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+              <p id="jumlahError" class="hidden mt-1 text-xs text-rose-600"></p>
+            </div>
+            <div>
+              <label for="satuan" class="block text-sm font-medium text-slate-700 mb-1.5">Satuan</label>
+              <input type="text" id="satuan" value="pcs" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <!-- Tanggal / Waktu Realtime (1 field saja, tanpa input timestamp/backdate) -->
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span class="block text-sm font-medium text-slate-700">Tanggal / Waktu</span>
@@ -177,244 +119,94 @@
                   Realtime
                 </span>
               </div>
-              <div
-                id="tanggalWaktu"
-                aria-live="polite"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums select-none"
-              >
-                Memuat tanggal & waktu...
+              <div id="tanggalWaktu" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 tabular-nums select-none">
+                Memuat tanggal &amp; waktu...
               </div>
-              <p class="mt-1 text-[11px] text-slate-500">
-                Otomatis mengikuti waktu saat transaksi disimpan.
-              </p>
+            </div>
+            <div>
+              <label for="noSuratJalan" class="block text-sm font-medium text-slate-700 mb-1.5">No. Surat Jalan <span class="text-xs text-slate-400">(opsional)</span></label>
+              <input type="text" id="noSuratJalan" placeholder="SJ-2026-014" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <!-- Nomor Surat Jalan / Referensi (Opsional) -->
             <div>
-              <label for="noSuratJalan" class="block text-sm font-medium text-slate-700 mb-1.5">
-                No. Surat Jalan / Referensi <span class="text-xs font-normal text-slate-400">(opsional)</span>
-              </label>
-              <input
-                type="text"
-                id="noSuratJalan"
-                placeholder="Contoh: SJ-2026-014"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
+              <label for="tujuan" class="block text-sm font-medium text-slate-700 mb-1.5">Tujuan / Penerima</label>
+              <input type="text" id="tujuan" placeholder="Proyek Gedung A / Budi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
             </div>
-
-            <!-- Tujuan / Penerima -->
             <div>
-              <label for="tujuan" class="block text-sm font-medium text-slate-700 mb-1.5">
-                Tujuan / Penerima
-              </label>
-              <input
-                type="text"
-                id="tujuan"
-                placeholder="Contoh: Proyek Gedung A / Budi"
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
+              <label for="keterangan" class="block text-sm font-medium text-slate-700 mb-1.5">Keterangan</label>
+              <input type="text" id="keterangan" placeholder="Catatan tambahan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
             </div>
           </div>
 
-          <!-- Keterangan -->
-          <div>
-            <label for="keterangan" class="block text-sm font-medium text-slate-700 mb-1.5">
-              Keterangan
-            </label>
-            <textarea
-              id="keterangan"
-              rows="2"
-              placeholder="Catatan tambahan pengeluaran barang..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition resize-none"
-            ></textarea>
-          </div>
-
-          <button
-            type="submit"
-            id="btnSubmit"
-            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-3 px-4 text-sm shadow-sm transition active:scale-[0.99]"
-          >
-            <svg id="submitIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
+          <button type="submit" id="btnSubmit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-3 px-4 text-sm shadow-sm transition">
             <span id="submitText">Simpan Barang Keluar</span>
           </button>
         </form>
       </div>
     </section>
 
-    <!-- HALAMAN 2: RIWAYAT & DASHBOARD (TERPISAH) -->
-    <section id="viewHistory" aria-label="Halaman Riwayat dan Dashboard" class="hidden space-y-6">
+    <!-- HALAMAN 2: RIWAYAT & DASHBOARD -->
+    <section id="viewHistory" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Dashboard & Riwayat Barang Keluar</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian berdasarkan nama barang, filter tanggal/tujuan, dan ekspor data</p>
+          <h2 class="text-lg font-bold text-slate-900">Dashboard &amp; Riwayat Barang Keluar</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian nama barang, filter tanggal/tujuan, dan ekspor CSV</p>
         </div>
-        <button
-          type="button"
-          id="btnBackToInput"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>Kembali ke Form Input</span>
+        <button type="button" id="btnBackToInput" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          &larr; Kembali ke Form Input
         </button>
       </div>
 
-      <!-- KPI Panel -->
-      <section aria-label="Ringkasan KPI" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Transaksi Hari Ini</span>
-            <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
-            </span>
-          </div>
-          <p id="kpiTodayCount" class="mt-3 text-3xl font-bold text-slate-900">0</p>
-          <p id="kpiTodaySub" class="mt-1 text-xs text-slate-500">Berdasarkan tanggal lokal</p>
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold uppercase text-slate-500">Transaksi Hari Ini</span>
+          <p id="kpiTodayCount" class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p id="kpiTodaySub" class="mt-1 text-xs text-slate-500">-</p>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transaksi</span>
-            <span class="p-2 rounded-xl bg-sky-50 text-sky-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </span>
-          </div>
-          <p id="kpiTotalCount" class="mt-3 text-3xl font-bold text-slate-900">0</p>
-          <p class="mt-1 text-xs text-slate-500">Seluruh riwayat tercatat</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold uppercase text-slate-500">Total Transaksi</span>
+          <p id="kpiTotalCount" class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Seluruh riwayat</p>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Unit Keluar</span>
-            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
-            </span>
-          </div>
-          <p id="kpiTotalUnits" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold uppercase text-slate-500">Total Unit Keluar</span>
+          <p id="kpiTotalUnits" class="mt-2 text-3xl font-bold text-slate-900">0</p>
           <p id="kpiTopItemSub" class="mt-1 text-xs text-slate-500 truncate">Terbanyak: -</p>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Item Stok Menipis</span>
-            <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </span>
-          </div>
-          <p id="kpiLowStockCount" class="mt-3 text-3xl font-bold text-slate-900">0</p>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold uppercase text-slate-500">Item Stok Menipis</span>
+          <p id="kpiLowStockCount" class="mt-2 text-3xl font-bold text-slate-900">0</p>
           <p id="kpiLowStockSub" class="mt-1 text-xs text-slate-500 truncate">Ambang batas &le; 25 unit</p>
         </div>
       </section>
 
-      <!-- Tabel Riwayat -->
-      <section id="historySection" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-slate-100 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">Riwayat Barang Keluar</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Daftar transaksi tersimpan & sinkronisasi Google Sheets</p>
-            </div>
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">Riwayat Barang Keluar</h3>
             <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                id="btnSyncStock"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
-              >
-                Sinkronkan Sheet
-              </button>
-              <button
-                type="button"
-                id="btnSeedDemo"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
-              >
-                + Uji Coba Data
-              </button>
-              <button
-                type="button"
-                id="btnPrintHistory"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
-              >
-                Cetak / PDF
-              </button>
-              <button
-                type="button"
-                id="btnExportCsv"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition"
-              >
-                Ekspor CSV
-              </button>
-              <button
-                type="button"
-                id="btnClearAll"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
-              >
-                Hapus Semua
-              </button>
+              <button type="button" id="btnSyncStock" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Sinkronkan Sheet</button>
+              <button type="button" id="btnSeedDemo" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">+ Uji Coba Data</button>
+              <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Ekspor CSV</button>
+              <button type="button" id="btnClearAll" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus Semua</button>
             </div>
           </div>
 
-          <!-- Pencarian Khusus Nama Barang + Rentang Tanggal & Tujuan -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-4 relative">
-              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
-              </svg>
-              <input
-                type="text"
-                id="searchInput"
-                placeholder="Cari berdasarkan nama barang..."
-                class="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <input
-                type="date"
-                id="filterDateFrom"
-                aria-label="Dari tanggal"
-                title="Dari tanggal"
-                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <input
-                type="date"
-                id="filterDateTo"
-                aria-label="Sampai tanggal"
-                title="Sampai tanggal"
-                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              />
-            </div>
-
-            <div class="sm:col-span-4">
-              <select
-                id="filterTujuan"
-                aria-label="Filter tujuan"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-              >
-                <option value="">Semua Tujuan / Penerima</option>
-              </select>
-            </div>
+            <input type="text" id="searchInput" placeholder="Cari nama barang..." class="sm:col-span-4 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <input type="date" id="filterDateFrom" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <input type="date" id="filterDateTo" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <select id="filterTujuan" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="">Semua Tujuan / Penerima</option>
+            </select>
           </div>
         </div>
 
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
               <tr>
                 <th class="px-4 py-3 text-left">Waktu</th>
                 <th class="px-4 py-3 text-left">Nama Barang</th>
@@ -428,150 +220,36 @@
             <tbody id="historyBody" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
-
-        <div id="emptyState" class="hidden py-12 px-6 text-center">
-          <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-            </svg>
-          </div>
-          <p class="text-sm font-semibold text-slate-700">Belum ada riwayat barang keluar</p>
-          <p class="text-xs text-slate-500 mt-1">Kembali ke <strong>Form Input</strong> atau klik <strong>+ Uji Coba Data</strong>.</p>
-        </div>
+        <div id="emptyState" class="hidden py-12 px-6 text-center text-sm text-slate-500">Belum ada riwayat barang keluar.</div>
       </section>
     </section>
   </main>
 
-  <!-- Modal Pengaturan Koneksi Spreadsheet -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <!-- Modal Pengaturan Koneksi -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Pengaturan Koneksi Spreadsheet</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Hubungkan ke Google Apps Script Web App URL</p>
-        </div>
-        <button type="button" id="btnCloseSettings" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <h3 class="text-base font-bold text-slate-900">Pengaturan Koneksi Spreadsheet</h3>
+        <button type="button" id="btnCloseSettings" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-
       <div class="p-6 space-y-4">
         <div>
-          <label for="gasUrlInput" class="block text-sm font-medium text-slate-700 mb-1.5">
-            Google Apps Script Web App URL
-          </label>
-          <input
-            type="url"
-            id="gasUrlInput"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition"
-          />
-          <p class="text-xs text-slate-500 mt-1.5">
-            Kosongkan untuk tetap menggunakan <strong>Mode Demo / Lokal</strong> (<code class="text-indigo-600">localStorage</code>).
-          </p>
+          <label for="gasUrlInput" class="block text-sm font-medium text-slate-700 mb-1.5">Google Apps Script Web App URL (/exec)</label>
+          <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <p class="mt-1.5 text-xs text-slate-500">Jika file <code class="font-mono">config.json</code> ada di GitHub, URL akan dimuat otomatis saat halaman dibuka.</p>
         </div>
-
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1.5">
-          <p class="font-semibold text-slate-800">Catatan integrasi Apps Script:</p>
-          <p>Aplikasi akan mengirim payload JSON via <code class="text-indigo-700">POST</code> (<code class="text-indigo-700">mode: 'no-cors'</code> sebagai fallback agar tidak terblokir CORS browser) dan tetap menyimpan salinan lokal untuk riwayat & KPI.</p>
-        </div>
-
-        <!-- Template Code.gs siap salin -->
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-700">Template Google Apps Script (Code.gs)</span>
-            <button
-              type="button"
-              id="btnCopyGasCode"
-              class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-            >
-              Salin Kode
-            </button>
-          </div>
-          <pre id="gasTemplateCode" class="p-3 text-[11px] bg-slate-900 text-slate-100 overflow-x-auto max-h-44 leading-relaxed">function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const stockSheet = ss.getSheetByName('Stok');
-  const outSheet = ss.getSheetByName('Barang_Keluar');
-
-  const stock = stockSheet && stockSheet.getLastRow() > 1
-    ? stockSheet.getRange(2, 1, stockSheet.getLastRow() - 1, 4).getValues().map(r => ({
-        kode: r[0], nama: r[1], satuan: r[2] || 'pcs', stok: Number(r[3]) || 0
-      }))
-    : [];
-
-  const records = outSheet && outSheet.getLastRow() > 1
-    ? outSheet.getRange(2, 1, outSheet.getLastRow() - 1, 9).getValues().reverse().map((r, i) => ({
-        id: r[0] || ('ROW-' + i),
-        timestamp: r[1],
-        kodeBarang: r[2],
-        namaBarang: r[3],
-        jumlah: Number(r[4]) || 0,
-        satuan: r[5] || 'pcs',
-        noSuratJalan: r[6] || '',
-        tujuan: r[7] || '',
-        keterangan: r[8] || ''
-      }))
-    : [];
-
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, stock, records }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const outSheet = ss.getSheetByName('Barang_Keluar');
-  if (outSheet) {
-    outSheet.appendRow([
-      data.id || '',
-      data.timestamp || new Date().toISOString(),
-      data.kodeBarang || '',
-      data.namaBarang || '',
-      Number(data.jumlah) || 0,
-      data.satuan || 'pcs',
-      data.noSuratJalan || '',
-      data.tujuan || '',
-      data.keterangan || ''
-    ]);
-  }
-  return ContentService
-    .createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
-        </div>
-
         <div id="settingsFeedback" class="hidden text-xs rounded-xl px-3.5 py-2.5"></div>
       </div>
-
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          id="btnClearUrl"
-          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition"
-        >
-          Kosongkan (Mode Demo)
-        </button>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btnSaveUrl"
-            class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition"
-          >
-            Simpan Koneksi
-          </button>
-        </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" id="btnClearUrl" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Mode Demo</button>
+        <button type="button" id="btnSaveUrl" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan &amp; Tes Koneksi</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
   <script>
-    // Kunci penyimpanan lokal (perbaikan bug: sebelumnya STORAGE_KEYS belum didefinisikan)
     const STORAGE_KEYS = {
       STOCK: 'entry_barang_keluar_stock_v1',
       RECORDS: 'entry_barang_keluar_records_v1',
@@ -579,7 +257,6 @@ function doPost(e) {
       ACTIVE_VIEW: 'entry_barang_keluar_active_view_v1'
     };
 
-    // Master stok awal Indonesia
     const DEFAULT_STOCK = [
       { kode: 'BRG-001', nama: 'Kabel NYM 3x2.5', satuan: 'roll', stok: 24 },
       { kode: 'BRG-002', nama: 'MCB Schneider 6A', satuan: 'pcs', stok: 60 },
@@ -588,102 +265,110 @@ function doPost(e) {
       { kode: 'BRG-005', nama: 'Pipa PVC 3/4 inch', satuan: 'btg', stok: 85 }
     ];
 
-    // State aplikasi
-    let stockList = loadStock();
-    let records = loadRecords();
-    let gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
-    let activeView = localStorage.getItem(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
-    let isSubmitting = false;
-    let clockIntervalId = null;
-
-    // Elemen DOM
+    const $ = (id) => document.getElementById(id);
     const el = {
-      connectionBadge: document.getElementById('connectionBadge'),
-      clockTime: document.getElementById('clockTime'),
-      clockDate: document.getElementById('clockDate'),
-      navViewInput: document.getElementById('navViewInput'),
-      navViewHistory: document.getElementById('navViewHistory'),
-      viewInput: document.getElementById('viewInput'),
-      viewHistory: document.getElementById('viewHistory'),
-      btnGoHistory: document.getElementById('btnGoHistory'),
-      btnBackToInput: document.getElementById('btnBackToInput'),
-      entryForm: document.getElementById('entryForm'),
-      namaBarang: document.getElementById('namaBarang'),
-      btnClearNama: document.getElementById('btnClearNama'),
-      namaSuggestions: document.getElementById('namaSuggestions'),
-      stockBadge: document.getElementById('stockBadge'),
-      kodeBarang: document.getElementById('kodeBarang'),
-      satuan: document.getElementById('satuan'),
-      jumlah: document.getElementById('jumlah'),
-      jumlahError: document.getElementById('jumlahError'),
-      tanggalWaktu: document.getElementById('tanggalWaktu'),
-      noSuratJalan: document.getElementById('noSuratJalan'),
-      tujuan: document.getElementById('tujuan'),
-      keterangan: document.getElementById('keterangan'),
-      btnSubmit: document.getElementById('btnSubmit'),
-      submitText: document.getElementById('submitText'),
-      btnResetForm: document.getElementById('btnResetForm'),
-      kpiTodayCount: document.getElementById('kpiTodayCount'),
-      kpiTodaySub: document.getElementById('kpiTodaySub'),
-      kpiTotalCount: document.getElementById('kpiTotalCount'),
-      kpiTotalUnits: document.getElementById('kpiTotalUnits'),
-      kpiTopItemSub: document.getElementById('kpiTopItemSub'),
-      kpiLowStockCount: document.getElementById('kpiLowStockCount'),
-      kpiLowStockSub: document.getElementById('kpiLowStockSub'),
-      searchInput: document.getElementById('searchInput'),
-      filterDateFrom: document.getElementById('filterDateFrom'),
-      filterDateTo: document.getElementById('filterDateTo'),
-      filterTujuan: document.getElementById('filterTujuan'),
-      historyBody: document.getElementById('historyBody'),
-      emptyState: document.getElementById('emptyState'),
-      btnSyncStock: document.getElementById('btnSyncStock'),
-      btnSeedDemo: document.getElementById('btnSeedDemo'),
-      btnPrintHistory: document.getElementById('btnPrintHistory'),
-      btnExportCsv: document.getElementById('btnExportCsv'),
-      btnClearAll: document.getElementById('btnClearAll'),
-      settingsModal: document.getElementById('settingsModal'),
-      btnOpenSettings: document.getElementById('btnOpenSettings'),
-      btnCloseSettings: document.getElementById('btnCloseSettings'),
-      gasUrlInput: document.getElementById('gasUrlInput'),
-      btnCopyGasCode: document.getElementById('btnCopyGasCode'),
-      gasTemplateCode: document.getElementById('gasTemplateCode'),
-      btnSaveUrl: document.getElementById('btnSaveUrl'),
-      btnClearUrl: document.getElementById('btnClearUrl'),
-      settingsFeedback: document.getElementById('settingsFeedback'),
-      toastContainer: document.getElementById('toastContainer')
+      connectionBadge: $('connectionBadge'),
+      clockTime: $('clockTime'),
+      clockDate: $('clockDate'),
+      tanggalWaktu: $('tanggalWaktu'),
+      navViewInput: $('navViewInput'),
+      navViewHistory: $('navViewHistory'),
+      viewInput: $('viewInput'),
+      viewHistory: $('viewHistory'),
+      btnGoHistory: $('btnGoHistory'),
+      btnBackToInput: $('btnBackToInput'),
+      entryForm: $('entryForm'),
+      namaBarang: $('namaBarang'),
+      btnClearNama: $('btnClearNama'),
+      namaSuggestions: $('namaSuggestions'),
+      stockBadge: $('stockBadge'),
+      kodeBarang: $('kodeBarang'),
+      jumlah: $('jumlah'),
+      jumlahError: $('jumlahError'),
+      satuan: $('satuan'),
+      noSuratJalan: $('noSuratJalan'),
+      tujuan: $('tujuan'),
+      keterangan: $('keterangan'),
+      btnSubmit: $('btnSubmit'),
+      submitText: $('submitText'),
+      btnResetForm: $('btnResetForm'),
+      kpiTodayCount: $('kpiTodayCount'),
+      kpiTodaySub: $('kpiTodaySub'),
+      kpiTotalCount: $('kpiTotalCount'),
+      kpiTotalUnits: $('kpiTotalUnits'),
+      kpiTopItemSub: $('kpiTopItemSub'),
+      kpiLowStockCount: $('kpiLowStockCount'),
+      kpiLowStockSub: $('kpiLowStockSub'),
+      searchInput: $('searchInput'),
+      filterDateFrom: $('filterDateFrom'),
+      filterDateTo: $('filterDateTo'),
+      filterTujuan: $('filterTujuan'),
+      historyBody: $('historyBody'),
+      emptyState: $('emptyState'),
+      btnSyncStock: $('btnSyncStock'),
+      btnSeedDemo: $('btnSeedDemo'),
+      btnExportCsv: $('btnExportCsv'),
+      btnClearAll: $('btnClearAll'),
+      settingsModal: $('settingsModal'),
+      btnOpenSettings: $('btnOpenSettings'),
+      btnCloseSettings: $('btnCloseSettings'),
+      gasUrlInput: $('gasUrlInput'),
+      btnSaveUrl: $('btnSaveUrl'),
+      btnClearUrl: $('btnClearUrl'),
+      settingsFeedback: $('settingsFeedback'),
+      toastContainer: $('toastContainer')
     };
 
-    // Helper keamanan XSS
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    let stockList = loadJson(STORAGE_KEYS.STOCK, DEFAULT_STOCK);
+    let records = loadJson(STORAGE_KEYS.RECORDS, []);
+    let gasUrl = (localStorage.getItem(STORAGE_KEYS.GAS_URL) || '').trim();
+    let activeView = localStorage.getItem(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
+    let isSubmitting = false;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return Array.isArray(fallback) ? fallback.map((x) => ({ ...x })) : fallback;
+      }
     }
 
-    // Helper Toast / Notifikasi
-    function showToast(message, type = 'info') {
-      const styles = {
+    function isValidGasUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(String(url || '').trim());
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const cls = {
         success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
         warning: 'bg-amber-900 text-amber-50 border-amber-700',
         error: 'bg-rose-900 text-rose-50 border-rose-700',
         info: 'bg-slate-900 text-slate-50 border-slate-700'
       };
       const div = document.createElement('div');
-      div.className = `toast-enter pointer-events-auto rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${styles[type] || styles.info}`;
-      div.textContent = message;
+      div.className = `toast-enter pointer-events-auto rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${cls[type] || cls.info}`;
+      div.textContent = msg;
       el.toastContainer.appendChild(div);
-      setTimeout(() => {
-        div.style.opacity = '0';
-        div.style.transition = 'opacity 0.2s ease';
-        setTimeout(() => div.remove(), 220);
-      }, 3200);
+      setTimeout(() => div.remove(), 3200);
     }
 
-    // Badge status koneksi
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+      if (el.clockTime) el.clockTime.textContent = timeStr;
+      if (el.clockDate) el.clockDate.textContent = dateStr;
+      if (el.tanggalWaktu) el.tanggalWaktu.textContent = `${dateStr} • ${timeStr}`;
+    }
+
     function renderConnectionBadge() {
+      if (!el.connectionBadge) return;
       if (gasUrl) {
         el.connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
         el.connectionBadge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-500"></span>Terhubung Sheet';
@@ -693,547 +378,255 @@ function doPost(e) {
       }
     }
 
-    // Helper penyimpanan
-    function cloneDefaultStock() {
-      return DEFAULT_STOCK.map((item) => ({ ...item }));
-    }
-
-    function loadStock() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.STOCK);
-        if (!raw) return cloneDefaultStock();
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : cloneDefaultStock();
-      } catch {
-        return cloneDefaultStock();
-      }
-    }
-
-    function saveStock() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
-      } catch (err) {
-        console.warn('Gagal menyimpan stok lokal:', err);
-      }
-    }
-
-    function loadRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.RECORDS);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecords() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
-      } catch (err) {
-        console.warn('Gagal menyimpan riwayat lokal:', err);
-      }
-    }
-
-    // Format tanggal/waktu realtime
-    function formatRealtimeFull(date = new Date()) {
-      try {
-        return date.toLocaleString('id-ID', {
-          weekday: 'short',
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        });
-      } catch {
-        return date.toLocaleString();
-      }
-    }
-
-    function updateRealtimeClock() {
-      const now = new Date();
-      try {
-        const timeStr = now.toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          timeZoneName: 'short'
-        });
-        const dateStr = now.toLocaleDateString('id-ID', {
-          weekday: 'short',
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        });
-        if (el.clockTime) el.clockTime.textContent = timeStr;
-        if (el.clockDate) el.clockDate.textContent = dateStr;
-      } catch {
-        if (el.clockTime) el.clockTime.textContent = now.toTimeString().slice(0, 8);
-        if (el.clockDate) el.clockDate.textContent = now.toDateString();
-      }
-
-      if (el.tanggalWaktu) {
-        el.tanggalWaktu.textContent = formatRealtimeFull(now);
-      }
-    }
-
-    function startRealtimeClock() {
-      stopRealtimeClock();
-      updateRealtimeClock();
-      clockIntervalId = window.setInterval(updateRealtimeClock, 1000);
-    }
-
-    function stopRealtimeClock() {
-      if (clockIntervalId !== null) {
-        window.clearInterval(clockIntervalId);
-        clockIntervalId = null;
-      }
-    }
-
-    function getLocalDateKey(isoOrDate) {
-      const d = new Date(isoOrDate);
-      if (Number.isNaN(d.getTime())) return '';
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    }
-
-    function formatDisplayTime(iso) {
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return String(iso || '-');
-      return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    // Navigasi 2 halaman terpisah
     function setActiveView(view) {
       activeView = view === 'history' ? 'history' : 'input';
       localStorage.setItem(STORAGE_KEYS.ACTIVE_VIEW, activeView);
-
       const isHistory = activeView === 'history';
       el.viewInput.classList.toggle('hidden', isHistory);
       el.viewHistory.classList.toggle('hidden', !isHistory);
-
-      el.navViewInput.setAttribute('aria-current', isHistory ? 'false' : 'page');
-      el.navViewHistory.setAttribute('aria-current', isHistory ? 'page' : 'false');
-
-      el.navViewInput.className = isHistory
-        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition'
-        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
-
-      el.navViewHistory.className = isHistory
-        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm transition'
-        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
-
       if (isHistory) {
         renderTujuanFilter();
         renderKPI();
         renderHistory();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Autocomplete berdasarkan nama barang
     function findStockByName(name) {
-      const target = String(name || '').trim().toLowerCase();
-      if (!target) return null;
-      return stockList.find((s) => String(s.nama || '').toLowerCase() === target) || null;
+      const q = String(name || '').trim().toLowerCase();
+      return q ? stockList.find((s) => String(s.nama || '').toLowerCase() === q) || null : null;
     }
 
     function renderNamaSuggestions(query = '') {
       const q = String(query || '').trim().toLowerCase();
-      const matches = q
-        ? stockList.filter((item) => String(item.nama || '').toLowerCase().includes(q))
-        : stockList;
-
-      if (!matches.length) {
-        el.namaSuggestions.classList.add('hidden');
-        return;
-      }
-
-      el.namaSuggestions.innerHTML = matches
-        .map((item) => `
-          <button
-            type="button"
-            data-nama="${escapeHtml(item.nama)}"
-            class="w-full px-3.5 py-2.5 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-3 transition"
-          >
-            <div class="min-w-0">
-              <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(item.nama)}</div>
-              <div class="text-xs text-slate-500">Kode: ${escapeHtml(item.kode || '-')} • Satuan: ${escapeHtml(item.satuan || 'pcs')}</div>
-            </div>
-            <span class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-              Stok: ${Number(item.stok || 0).toLocaleString('id-ID')}
-            </span>
-          </button>
-        `)
-        .join('');
+      const matches = q ? stockList.filter((s) => String(s.nama || '').toLowerCase().includes(q)) : stockList;
+      if (!matches.length) return el.namaSuggestions.classList.add('hidden');
+      el.namaSuggestions.innerHTML = matches.map((s) => `
+        <button type="button" data-nama="${escapeHtml(s.nama)}" class="w-full px-3.5 py-2.5 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-medium text-slate-900">${escapeHtml(s.nama)}</div>
+            <div class="text-xs text-slate-500">Kode: ${escapeHtml(s.kode || '-')} • ${escapeHtml(s.satuan || 'pcs')}</div>
+          </div>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Stok: ${Number(s.stok || 0)}</span>
+        </button>
+      `).join('');
       el.namaSuggestions.classList.remove('hidden');
     }
 
     function updateStockBadge() {
       const item = findStockByName(el.namaBarang.value);
-      if (!item) {
-        el.stockBadge.textContent = '';
-        el.jumlahError.classList.add('hidden');
-        return;
-      }
-      el.stockBadge.textContent = `Sisa stok: ${Number(item.stok || 0).toLocaleString('id-ID')} ${item.satuan || 'pcs'} (${item.kode || '-'})`;
-      validateJumlahAgainstStock();
+      el.stockBadge.textContent = item ? `Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'pcs'}` : '';
     }
 
-    function validateJumlahAgainstStock() {
-      const item = findStockByName(el.namaBarang.value);
-      const qty = Number(el.jumlah.value);
-      if (!Number.isFinite(qty)) {
-        el.jumlahError.textContent = 'Jumlah harus berupa angka valid.';
-        el.jumlahError.classList.remove('hidden');
-        return false;
-      }
-      if (item && qty > Number(item.stok || 0)) {
-        el.jumlahError.textContent = `Jumlah melebihi sisa stok (${Number(item.stok || 0)} ${item.satuan || 'pcs'}).`;
-        el.jumlahError.classList.remove('hidden');
-        return false;
-      }
-      el.jumlahError.classList.add('hidden');
-      return true;
+    function getLocalDateKey(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
     function renderTujuanFilter() {
-      const current = el.filterTujuan.value;
-      const tujuanSet = new Set(
-        records.map((r) => String(r.tujuan || '').trim()).filter(Boolean)
-      );
-      const options = ['<option value="">Semua Tujuan / Penerima</option>'];
-      Array.from(tujuanSet).sort((a, b) => a.localeCompare(b, 'id')).forEach((t) => {
-        options.push(`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`);
-      });
-      el.filterTujuan.innerHTML = options.join('');
-      if (current && tujuanSet.has(current)) {
-        el.filterTujuan.value = current;
-      }
+      const set = new Set(records.map((r) => String(r.tujuan || '').trim()).filter(Boolean));
+      el.filterTujuan.innerHTML = '<option value="">Semua Tujuan / Penerima</option>' +
+        Array.from(set).sort().map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
     }
 
-    // KPI Dashboard (4 metrik akurat)
     function renderKPI() {
-      const todayKey = getLocalDateKey(new Date());
-      const todayRecords = records.filter((r) => getLocalDateKey(r.timestamp) === todayKey);
-
-      el.kpiTodayCount.textContent = String(todayRecords.length);
-      el.kpiTodaySub.textContent = `Tanggal ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+      const today = getLocalDateKey(new Date());
+      const todayRecs = records.filter((r) => getLocalDateKey(r.timestamp) === today);
+      el.kpiTodayCount.textContent = String(todayRecs.length);
+      el.kpiTodaySub.textContent = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
       el.kpiTotalCount.textContent = String(records.length);
-
-      const totalUnits = records.reduce((acc, r) => acc + (Number.isFinite(Number(r.jumlah)) ? Number(r.jumlah) : 0), 0);
+      const totalUnits = records.reduce((a, r) => a + (Number(r.jumlah) || 0), 0);
       el.kpiTotalUnits.textContent = totalUnits.toLocaleString('id-ID');
 
-      if (!records.length) {
-        el.kpiTopItemSub.textContent = 'Terbanyak: -';
-      } else {
-        const totalsByItem = new Map();
-        records.forEach((r) => {
-          const key = r.namaBarang || 'Tanpa Nama';
-          const prev = totalsByItem.get(key) || { qty: 0, satuan: r.satuan || 'pcs' };
-          prev.qty += Number(r.jumlah) || 0;
-          totalsByItem.set(key, prev);
-        });
-        let topName = '-';
-        let topData = { qty: 0, satuan: 'pcs' };
-        totalsByItem.forEach((val, key) => {
-          if (val.qty > topData.qty) {
-            topName = key;
-            topData = val;
-          }
-        });
-        el.kpiTopItemSub.textContent = `Terbanyak: ${topName} (${topData.qty.toLocaleString('id-ID')} ${topData.satuan})`;
-      }
+      const tally = new Map();
+      records.forEach((r) => {
+        const k = String(r.namaBarang || '').trim();
+        if (k) tally.set(k, (tally.get(k) || 0) + (Number(r.jumlah) || 0));
+      });
+      let topName = '-';
+      let topQty = 0;
+      tally.forEach((v, k) => {
+        if (v > topQty) { topQty = v; topName = k; }
+      });
+      el.kpiTopItemSub.textContent = topQty > 0 ? `Terbanyak: ${topName} (${topQty})` : 'Terbanyak: -';
 
-      const LOW_STOCK_THRESHOLD = 25;
-      const lowItems = stockList.filter((s) => Number(s.stok || 0) <= LOW_STOCK_THRESHOLD);
-      el.kpiLowStockCount.textContent = String(lowItems.length);
-      el.kpiLowStockSub.textContent = lowItems.length
-        ? lowItems.map((s) => s.nama).slice(0, 2).join(', ')
-        : 'Ambang batas <= 25 unit';
+      const low = stockList.filter((s) => Number(s.stok || 0) <= 25);
+      el.kpiLowStockCount.textContent = String(low.length);
+      el.kpiLowStockSub.textContent = low.length ? low.map((s) => s.nama).slice(0, 2).join(', ') : 'Ambang batas <= 25 unit';
     }
 
-    // Tabel Riwayat (pencarian khusus nama barang + rentang tanggal & tujuan)
     function renderHistory() {
-      if (!el.historyBody || !el.emptyState) return;
-      const q = (el.searchInput?.value || '').trim().toLowerCase();
-      const dateFrom = el.filterDateFrom?.value || '';
-      const dateTo = el.filterDateTo?.value || '';
-      const tujuanFilter = el.filterTujuan?.value || '';
+      const q = (el.searchInput.value || '').trim().toLowerCase();
+      const from = el.filterDateFrom.value || '';
+      const to = el.filterDateTo.value || '';
+      const tujuan = el.filterTujuan.value || '';
 
       const filtered = records.filter((r) => {
-        const key = getLocalDateKey(r.timestamp);
-        if (dateFrom && (!key || key < dateFrom)) return false;
-        if (dateTo && (!key || key > dateTo)) return false;
-        if (tujuanFilter && String(r.tujuan || '').trim() !== tujuanFilter) return false;
+        const k = getLocalDateKey(r.timestamp);
+        if (from && (!k || k < from)) return false;
+        if (to && (!k || k > to)) return false;
+        if (tujuan && String(r.tujuan || '').trim() !== tujuan) return false;
         if (q && !String(r.namaBarang || '').toLowerCase().includes(q)) return false;
         return true;
       });
 
       el.historyBody.innerHTML = '';
-      if (!filtered.length) {
-        el.emptyState.classList.remove('hidden');
-        return;
-      }
-      el.emptyState.classList.add('hidden');
-
+      el.emptyState.classList.toggle('hidden', filtered.length > 0);
       filtered.forEach((r) => {
+        const badge = r.status === 'synced'
+          ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Sheet</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Lokal</span>';
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/80 transition';
-
-        const statusBadge = r.status === 'synced'
-          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Sheet</span>'
-          : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Lokal</span>';
-
         tr.innerHTML = `
-          <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(formatDisplayTime(r.timestamp))}</td>
-          <td class="px-4 py-3">
-            <div class="font-medium text-slate-900">${escapeHtml(r.namaBarang)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(r.kodeBarang || 'TANPA-KODE')}${r.keterangan ? ' • ' + escapeHtml(r.keterangan) : ''}</div>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-slate-900">
-            ${Number(r.jumlah || 0).toLocaleString('id-ID')} <span class="text-xs font-normal text-slate-500">${escapeHtml(r.satuan || 'pcs')}</span>
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-700">${escapeHtml(r.noSuratJalan || '-')}</td>
-          <td class="px-4 py-3 text-xs text-slate-700 max-w-[180px] truncate">${escapeHtml(r.tujuan || '-')}</td>
-          <td class="px-4 py-3 whitespace-nowrap text-center">${statusBadge}</td>
-          <td class="px-4 py-3 whitespace-nowrap text-right">
-            <button
-              type="button"
-              data-delete-id="${escapeHtml(r.id)}"
-              class="text-xs font-medium text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
-            >
-              Hapus
-            </button>
-          </td>
+          <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(new Date(r.timestamp).toLocaleString('id-ID'))}</td>
+          <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(r.namaBarang)}</td>
+          <td class="px-4 py-3 text-right font-semibold">${Number(r.jumlah || 0)} ${escapeHtml(r.satuan || 'pcs')}</td>
+          <td class="px-4 py-3 text-xs">${escapeHtml(r.noSuratJalan || '-')}</td>
+          <td class="px-4 py-3 text-xs">${escapeHtml(r.tujuan || '-')}</td>
+          <td class="px-4 py-3 text-center">${badge}</td>
+          <td class="px-4 py-3 text-right"><button type="button" data-del="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Hapus</button></td>
         `;
         el.historyBody.appendChild(tr);
       });
     }
 
-    // Normalisasi record dari Apps Script (cegah duplikasi saat refresh)
-    function normalizeRemoteRecord(r, idx = 0) {
-      const id = String(r.id || r.ID || '').trim() || `SHEET-${r.timestamp || ''}-${r.namaBarang || ''}-${idx}`;
-      return {
-        id,
-        timestamp: r.timestamp || r.Timestamp || new Date().toISOString(),
-        kodeBarang: String(r.kodeBarang || r.Kode_Barang || ''),
-        namaBarang: String(r.namaBarang || r.Nama_Barang || ''),
-        jumlah: Number(r.jumlah ?? r.Jumlah ?? 0) || 0,
-        satuan: String(r.satuan || r.Satuan || 'pcs'),
-        noSuratJalan: String(r.noSuratJalan || r.No_Surat_Jalan || ''),
-        tujuan: String(r.tujuan || r.Tujuan || r.Tujuan_Penerima || ''),
-        keterangan: String(r.keterangan || r.Keterangan || ''),
-        status: 'synced'
-      };
+    async function loadRemoteConfig() {
+      try {
+        const res = await fetch(`./config.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const cfg = await res.json();
+        if (cfg && isValidGasUrl(cfg.gasUrl)) {
+          return { gasUrl: String(cfg.gasUrl).trim(), autoSync: cfg.autoSync !== false };
+        }
+      } catch {}
+      return null;
     }
 
-    // Sinkronisasi GET stok & riwayat dari Google Apps Script
-    async function syncFromGoogleSheet(showFeedback = false) {
+    async function syncFromSheet(showFeedback = false) {
       if (!gasUrl) {
-        if (showFeedback) showToast('Atur URL Google Apps Script terlebih dahulu.', 'warning');
+        if (showFeedback) showToast('Masukkan URL Google Apps Script terlebih dahulu.', 'warning');
         return;
       }
       try {
         const res = await fetch(gasUrl, { method: 'GET' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-
+        if (!data.ok) throw new Error(data.error || 'Respons tidak valid');
         if (Array.isArray(data.stock) && data.stock.length) {
-          stockList = data.stock.map((s) => ({
-            kode: String(s.kode || s.Kode_Barang || ''),
-            nama: String(s.nama || s.Nama_Barang || ''),
-            satuan: String(s.satuan || s.Satuan || 'pcs'),
-            stok: Number(s.stok ?? s.Stok ?? 0) || 0
-          }));
-          saveStock();
+          stockList = data.stock;
+          localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
         }
-
         if (Array.isArray(data.records)) {
-          const remoteRecords = data.records.map((r, idx) => normalizeRemoteRecord(r, idx));
-          const localOnly = records.filter((r) => r.status !== 'synced');
-          const mergedMap = new Map();
-          [...remoteRecords, ...localOnly].forEach((r) => {
-            if (r && r.id) mergedMap.set(r.id, r);
-          });
-          records = Array.from(mergedMap.values());
-          saveRecords();
+          records = data.records.map((r) => ({ ...r, status: 'synced' }));
+          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
         }
-
         renderTujuanFilter();
         renderKPI();
         renderHistory();
-        if (showFeedback) showToast('Data berhasil disinkronkan dari Google Sheets.', 'success');
+        if (showFeedback) showToast('Sinkronisasi dari Google Sheets berhasil.', 'success');
       } catch (err) {
-        console.warn('Gagal sinkronisasi GET dari GAS:', err);
-        if (showFeedback) showToast('Gagal sinkronisasi dari Sheet. Periksa akses Web App.', 'error');
+        console.warn(err);
+        if (showFeedback) showToast('Gagal GET dari Sheet. Cek deploy Apps Script (Anyone).', 'error');
       }
     }
 
-    // Kirim POST ke Google Apps Script dengan timeout & fallback lokal
-    async function sendToGoogleSheet(payload) {
+    async function postToSheet(payload) {
       if (!gasUrl) return 'local';
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? window.setTimeout(() => controller.abort(), 12000) : null;
       try {
         await fetch(gasUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          signal: controller?.signal
+          body: JSON.stringify(payload)
         });
         return 'synced';
-      } catch (err) {
-        console.warn('Gagal kirim ke GAS, disimpan lokal:', err);
+      } catch {
         return 'local';
-      } finally {
-        if (timeoutId !== null) window.clearTimeout(timeoutId);
       }
     }
 
-    // Event Navigasi View Terpisah
     el.navViewInput.addEventListener('click', () => setActiveView('input'));
     el.navViewHistory.addEventListener('click', () => setActiveView('history'));
     el.btnGoHistory.addEventListener('click', () => setActiveView('history'));
     el.btnBackToInput.addEventListener('click', () => setActiveView('input'));
 
-    // Event Autocomplete Nama Barang
     el.namaBarang.addEventListener('focus', () => renderNamaSuggestions(el.namaBarang.value));
     el.namaBarang.addEventListener('input', () => {
-      const val = el.namaBarang.value;
-      el.btnClearNama.classList.toggle('hidden', !val.trim());
-      renderNamaSuggestions(val);
-
-      const matched = findStockByName(val);
-      if (matched) {
-        el.kodeBarang.value = matched.kode;
-        el.satuan.value = matched.satuan || 'pcs';
+      el.btnClearNama.classList.toggle('hidden', !el.namaBarang.value.trim());
+      renderNamaSuggestions(el.namaBarang.value);
+      const hit = findStockByName(el.namaBarang.value);
+      if (hit) {
+        el.kodeBarang.value = hit.kode;
+        el.satuan.value = hit.satuan || 'pcs';
       }
       updateStockBadge();
     });
-
     el.namaSuggestions.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-nama]');
       if (!btn) return;
       const nama = btn.getAttribute('data-nama');
-      const matched = findStockByName(nama);
       el.namaBarang.value = nama;
-      el.btnClearNama.classList.remove('hidden');
-      if (matched) {
-        el.kodeBarang.value = matched.kode;
-        el.satuan.value = matched.satuan || 'pcs';
+      const hit = findStockByName(nama);
+      if (hit) {
+        el.kodeBarang.value = hit.kode;
+        el.satuan.value = hit.satuan || 'pcs';
       }
+      el.btnClearNama.classList.remove('hidden');
       el.namaSuggestions.classList.add('hidden');
       updateStockBadge();
     });
-
     el.btnClearNama.addEventListener('click', () => {
       el.namaBarang.value = '';
-      el.kodeBarang.value = '';
-      el.satuan.value = 'pcs';
       el.btnClearNama.classList.add('hidden');
       el.stockBadge.textContent = '';
-      el.jumlahError.classList.add('hidden');
-      el.namaBarang.focus();
     });
-
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions')) {
         el.namaSuggestions.classList.add('hidden');
       }
     });
 
-    el.jumlah.addEventListener('input', validateJumlahAgainstStock);
-
-    function resetForm() {
+    el.btnResetForm.addEventListener('click', () => {
       el.entryForm.reset();
       el.satuan.value = 'pcs';
-      updateRealtimeClock();
-      el.btnClearNama.classList.add('hidden');
-      el.namaSuggestions.classList.add('hidden');
       el.stockBadge.textContent = '';
-      el.jumlahError.classList.add('hidden');
-    }
-
-    el.btnResetForm.addEventListener('click', resetForm);
+    });
 
     el.entryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
-
       const namaBarang = el.namaBarang.value.trim();
       const jumlah = Number(el.jumlah.value);
-
-      if (!namaBarang) {
-        showToast('Nama barang wajib diisi.', 'error');
-        el.namaBarang.focus();
-        return;
+      if (!namaBarang || !Number.isFinite(jumlah) || jumlah <= 0) {
+        return showToast('Nama barang dan jumlah wajib diisi dengan benar.', 'error');
       }
-      if (!Number.isFinite(jumlah) || jumlah <= 0) {
-        showToast('Jumlah keluar harus lebih dari 0.', 'error');
-        el.jumlah.focus();
-        return;
-      }
-      if (!validateJumlahAgainstStock()) {
-        showToast('Jumlah melebihi sisa stok yang tersedia.', 'error');
-        el.jumlah.focus();
-        return;
-      }
-
       isSubmitting = true;
       el.btnSubmit.disabled = true;
       el.submitText.textContent = 'Menyimpan...';
-
       try {
-        const tsValue = new Date().toISOString();
-
         const payload = {
-          id: 'TRX-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
-          timestamp: tsValue,
+          id: 'TRX-' + Date.now(),
+          timestamp: new Date().toISOString(),
           kodeBarang: el.kodeBarang.value.trim(),
           namaBarang,
-          jumlah: Number(jumlah.toFixed(2)),
+          jumlah,
           satuan: el.satuan.value.trim() || 'pcs',
           noSuratJalan: el.noSuratJalan.value.trim(),
           tujuan: el.tujuan.value.trim(),
           keterangan: el.keterangan.value.trim()
         };
-
-        const status = await sendToGoogleSheet(payload);
-        const record = { ...payload, status };
-
-        const matchedStock = findStockByName(payload.namaBarang) || stockList.find(
-          (s) => payload.kodeBarang && String(s.kode || '').toLowerCase() === payload.kodeBarang.toLowerCase()
-        );
-        if (matchedStock) {
-          matchedStock.stok = Math.max(0, Number((Number(matchedStock.stok || 0) - payload.jumlah).toFixed(2)));
-          saveStock();
+        const status = await postToSheet(payload);
+        records.unshift({ ...payload, status });
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        const hit = findStockByName(namaBarang);
+        if (hit) {
+          hit.stok = Math.max(0, Number(hit.stok || 0) - jumlah);
+          localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
         }
-
-        records.unshift(record);
-        saveRecords();
-        renderTujuanFilter();
-        renderKPI();
-        renderHistory();
-        resetForm();
-
-        showToast(
-          status === 'synced'
-            ? 'Tersimpan & dikirim ke Google Sheets.'
-            : 'Tersimpan di mode Demo / Lokal.',
-          'success'
-        );
-      } catch (err) {
-        console.error('Error submit form:', err);
-        showToast('Terjadi kesalahan saat menyimpan data.', 'error');
+        el.entryForm.reset();
+        el.satuan.value = 'pcs';
+        el.stockBadge.textContent = '';
+        showToast(status === 'synced' ? 'Tersimpan & dikirim ke Google Sheets.' : 'Tersimpan lokal.', 'success');
       } finally {
         isSubmitting = false;
         el.btnSubmit.disabled = false;
@@ -1241,208 +634,114 @@ function doPost(e) {
       }
     });
 
-    // Hapus satu baris riwayat (dengan konfirmasi)
     el.historyBody.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-delete-id]');
+      const btn = e.target.closest('[data-del]');
       if (!btn) return;
-      const id = btn.getAttribute('data-delete-id');
-      if (!window.confirm('Hapus transaksi ini dari riwayat lokal?')) return;
-      records = records.filter((r) => r.id !== id);
-      saveRecords();
+      records = records.filter((r) => r.id !== btn.getAttribute('data-del'));
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       renderTujuanFilter();
       renderKPI();
       renderHistory();
-      showToast('Data riwayat dihapus.', 'warning');
     });
 
-    // Uji coba data lokal
     el.btnSeedDemo.addEventListener('click', () => {
-      const now = Date.now();
-      const samples = [
-        {
-          id: 'DEMO-' + (now - 3600000),
-          timestamp: new Date(now - 3600000).toISOString(),
-          kodeBarang: 'BRG-002',
-          namaBarang: 'MCB Schneider 6A',
-          jumlah: 8,
-          satuan: 'pcs',
-          noSuratJalan: 'SJ-2026-019',
-          tujuan: 'Proyek Ruko Central',
-          keterangan: 'Instalasi panel lantai 1',
-          status: gasUrl ? 'synced' : 'local'
-        },
-        {
-          id: 'DEMO-' + (now - 1800000),
-          timestamp: new Date(now - 1800000).toISOString(),
-          kodeBarang: 'BRG-003',
-          namaBarang: 'Isolasi Listrik 3M',
-          jumlah: 15,
-          satuan: 'pcs',
-          noSuratJalan: 'SJ-2026-020',
-          tujuan: 'Tim Maintenance',
-          keterangan: 'Rutinan mingguan',
-          status: gasUrl ? 'synced' : 'local'
-        }
-      ];
-      records = [...samples, ...records];
-      saveRecords();
+      records.unshift({
+        id: 'DEMO-' + Date.now(),
+        timestamp: new Date().toISOString(),
+        kodeBarang: 'BRG-002',
+        namaBarang: 'MCB Schneider 6A',
+        jumlah: 5,
+        satuan: 'pcs',
+        noSuratJalan: 'SJ-DEMO-01',
+        tujuan: 'Proyek A',
+        keterangan: 'Uji coba',
+        status: gasUrl ? 'synced' : 'local'
+      });
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       renderTujuanFilter();
       renderKPI();
       renderHistory();
-      showToast('Data uji coba ditambahkan.', 'success');
     });
 
-    // Hapus semua riwayat (dengan konfirmasi)
     el.btnClearAll.addEventListener('click', () => {
-      if (!records.length) {
-        showToast('Riwayat sudah kosong.', 'warning');
-        return;
-      }
-      if (!window.confirm('Hapus semua riwayat transaksi lokal?')) return;
+      if (!window.confirm('Hapus semua riwayat lokal?')) return;
       records = [];
-      saveRecords();
+      localStorage.setItem(STORAGE_KEYS.RECORDS, '[]');
       renderTujuanFilter();
       renderKPI();
       renderHistory();
-      showToast('Semua riwayat lokal dihapus.', 'warning');
     });
 
-    // Cetak / PDF riwayat terfilter
-    el.btnPrintHistory?.addEventListener('click', () => {
-      if (!records.length) {
-        showToast('Tidak ada data riwayat untuk dicetak.', 'warning');
-        return;
-      }
-      window.print();
-    });
-
-    // Ekspor CSV dengan BOM UTF-8 agar rapi di Excel
     el.btnExportCsv.addEventListener('click', () => {
-      if (!records.length) {
-        showToast('Tidak ada data untuk diekspor.', 'warning');
-        return;
-      }
       const headers = ['ID', 'Timestamp', 'Kode_Barang', 'Nama_Barang', 'Jumlah', 'Satuan', 'No_Surat_Jalan', 'Tujuan', 'Keterangan', 'Status'];
-      const rows = records.map((r) => [
-        r.id,
-        r.timestamp,
-        r.kodeBarang,
-        r.namaBarang,
-        r.jumlah,
-        r.satuan,
-        r.noSuratJalan || '',
-        r.tujuan,
-        r.keterangan,
-        r.status
-      ]);
-
-      const csvContent = [headers, ...rows]
-        .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const lines = [headers, ...records.map((r) => [
+        r.id, r.timestamp, r.kodeBarang, r.namaBarang, r.jumlah, r.satuan, r.noSuratJalan, r.tujuan, r.keterangan, r.status
+      ])].map((row) => row.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = `barang-keluar-${getLocalDateKey(new Date())}.csv`;
-      document.body.appendChild(a);
       a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('File CSV berhasil diunduh.', 'success');
     });
 
-    // Sinkronisasi manual GET dari Sheet
-    el.btnSyncStock.addEventListener('click', () => syncFromGoogleSheet(true));
+    el.btnSyncStock.addEventListener('click', () => syncFromSheet(true));
+    el.searchInput.addEventListener('input', renderHistory);
+    el.filterDateFrom.addEventListener('change', renderHistory);
+    el.filterDateTo.addEventListener('change', renderHistory);
+    el.filterTujuan.addEventListener('change', renderHistory);
 
-    // Filter & Search
-    el.searchInput?.addEventListener('input', renderHistory);
-    el.filterDateFrom?.addEventListener('change', renderHistory);
-    el.filterDateTo?.addEventListener('change', renderHistory);
-    el.filterTujuan?.addEventListener('change', renderHistory);
-
-    // Salin template Code.gs
-    el.btnCopyGasCode.addEventListener('click', async () => {
-      const code = el.gasTemplateCode.textContent || '';
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(code);
-          showToast('Template Code.gs disalin ke clipboard.', 'success');
-          return;
-        }
-      } catch {
-        // Fallback execCommand
-      }
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Template Code.gs disalin.', 'success');
-    });
-
-    // Modal Pengaturan Koneksi
-    function openSettingsModal() {
+    el.btnOpenSettings.addEventListener('click', () => {
       el.gasUrlInput.value = gasUrl;
       el.settingsFeedback.classList.add('hidden');
       el.settingsModal.classList.remove('hidden');
       el.settingsModal.classList.add('flex');
-    }
-
-    function closeSettingsModal() {
+    });
+    el.btnCloseSettings.addEventListener('click', () => {
       el.settingsModal.classList.add('hidden');
       el.settingsModal.classList.remove('flex');
-    }
-
-    el.btnOpenSettings.addEventListener('click', openSettingsModal);
-    el.btnCloseSettings.addEventListener('click', closeSettingsModal);
-    el.settingsModal.addEventListener('click', (e) => {
-      if (e.target === el.settingsModal) closeSettingsModal();
     });
-
-    el.btnSaveUrl.addEventListener('click', () => {
-      const val = el.gasUrlInput.value.trim();
-      if (val && !/^https:\/\/script\.google\.com\/macros\/s\/.+/i.test(val)) {
-        el.settingsFeedback.textContent = 'Pastikan URL diawali https://script.google.com/macros/s/...';
+    el.btnSaveUrl.addEventListener('click', async () => {
+      const url = el.gasUrlInput.value.trim();
+      if (url && !isValidGasUrl(url)) {
+        el.settingsFeedback.textContent = 'URL harus berakhiran /exec dari Google Apps Script.';
         el.settingsFeedback.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-rose-50 text-rose-700 border border-rose-200';
         el.settingsFeedback.classList.remove('hidden');
         return;
       }
-      gasUrl = val;
-      if (gasUrl) {
-        localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
-        syncFromGoogleSheet(false);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.GAS_URL);
-      }
+      gasUrl = url;
+      if (gasUrl) localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+      else localStorage.removeItem(STORAGE_KEYS.GAS_URL);
       renderConnectionBadge();
-      closeSettingsModal();
-      showToast(gasUrl ? 'URL Google Apps Script disimpan.' : 'Kembali ke Mode Demo / Lokal.', 'success');
+      await syncFromSheet(true);
+      el.settingsModal.classList.add('hidden');
+      el.settingsModal.classList.remove('flex');
     });
-
     el.btnClearUrl.addEventListener('click', () => {
-      el.gasUrlInput.value = '';
       gasUrl = '';
+      el.gasUrlInput.value = '';
       localStorage.removeItem(STORAGE_KEYS.GAS_URL);
       renderConnectionBadge();
-      closeSettingsModal();
-      showToast('Mode Demo / Lokal aktif.', 'warning');
+      el.settingsModal.classList.add('hidden');
+      el.settingsModal.classList.remove('flex');
+      showToast('Kembali ke Mode Demo / Lokal.', 'warning');
     });
 
-    // Bersihkan interval saat halaman ditutup
-    window.addEventListener('beforeunload', stopRealtimeClock);
-
-    // Inisialisasi
-    startRealtimeClock();
+    updateClock();
+    setInterval(updateClock, 1000);
     renderConnectionBadge();
-    renderTujuanFilter();
-    renderKPI();
-    renderHistory();
     setActiveView(activeView);
-    if (gasUrl) {
-      syncFromGoogleSheet(false);
-    }
+
+    (async () => {
+      const remoteCfg = await loadRemoteConfig();
+      if (remoteCfg && remoteCfg.gasUrl !== gasUrl) {
+        gasUrl = remoteCfg.gasUrl;
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+        renderConnectionBadge();
+      }
+      if (gasUrl && (!remoteCfg || remoteCfg.autoSync)) {
+        await syncFromSheet(false);
+      }
+    })();
   </script>
 </body>
 </html>
