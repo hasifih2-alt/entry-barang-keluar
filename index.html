@@ -257,11 +257,30 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <input type="text" id="searchInput" placeholder="Cari nama barang..." class="sm:col-span-4 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
-            <input type="date" id="filterDateFrom" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
-            <input type="date" id="filterDateTo" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
-            <select id="filterTujuan" class="sm:col-span-4 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
-              <option value="">Semua Tujuan / Penerima</option>
+            <input type="text" id="searchInput" placeholder="Cari nama barang..." class="sm:col-span-3 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <select id="filterCategory" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="">Semua Jenis</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Parts">Parts</option>
+              <option value="Piping">Piping</option>
+              <option value="Welder">Welder</option>
+              <option value="Civil">Civil</option>
+              <option value="Painting">Painting</option>
+            </select>
+            <input type="date" id="filterDateFrom" title="Dari tanggal" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <input type="date" id="filterDateTo" title="Sampai tanggal" class="sm:col-span-2 rounded-xl border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <input type="text" id="filterSjInput" placeholder="Filter No. Surat Jalan..." class="sm:col-span-3 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-indigo-500" />
+            <select id="filterTujuan" class="sm:col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="">Semua Pengambil / Tujuan</option>
+            </select>
+            <select id="sortHistoryBy" class="sm:col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500">
+              <option value="date_desc">Sort: Tanggal Terbaru</option>
+              <option value="date_asc">Sort: Tanggal Terlama</option>
+              <option value="category_asc">Sort: Jenis Barang (A-Z)</option>
+              <option value="category_desc">Sort: Jenis Barang (Z-A)</option>
+              <option value="recipient_asc">Sort: Nama Pengambil (A-Z)</option>
+              <option value="recipient_desc">Sort: Nama Pengambil (Z-A)</option>
+              <option value="sj_asc">Sort: No. Surat Jalan (A-Z)</option>
             </select>
           </div>
         </div>
@@ -894,9 +913,12 @@
       kpiLowStockCount: $('kpiLowStockCount'),
       kpiLowStockSub: $('kpiLowStockSub'),
       searchInput: $('searchInput'),
+      filterCategory: $('filterCategory'),
       filterDateFrom: $('filterDateFrom'),
       filterDateTo: $('filterDateTo'),
+      filterSjInput: $('filterSjInput'),
       filterTujuan: $('filterTujuan'),
+      sortHistoryBy: $('sortHistoryBy'),
       historyBody: $('historyBody'),
       historyActionHeader: $('historyActionHeader'),
       emptyState: $('emptyState'),
@@ -1320,27 +1342,75 @@
     function renderTujuanFilter() {
       const prev = el.filterTujuan.value;
       const set = new Set(records.map((r) => String(r.tujuan || '').trim()).filter(Boolean));
-      el.filterTujuan.innerHTML = '<option value="">Semua Tujuan / Penerima</option>' +
-        Array.from(set).sort().map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      el.filterTujuan.innerHTML = '<option value="">Semua Pengambil / Tujuan</option>' +
+        Array.from(set).sort((a, b) => a.localeCompare(b, 'id')).map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       if (set.has(prev)) el.filterTujuan.value = prev;
+    }
+
+    function resolveRecordCategory(r) {
+      const direct = normalizeCategoryLabel(r?.kategori || '');
+      if (direct) return direct;
+      const hit = findStockByName(r?.namaBarang || '')
+        || stockList.find((s) => String(s.kode || '').toLowerCase() === String(r?.kodeBarang || '').trim().toLowerCase());
+      return normalizeCategoryLabel(hit?.kategori || '') || 'Umum';
     }
 
     function getFilteredRecords() {
       const q = (el.searchInput.value || '').trim().toLowerCase();
+      const category = (el.filterCategory?.value || '').trim().toLowerCase();
       const from = el.filterDateFrom.value || '';
       const to = el.filterDateTo.value || '';
+      const sjFilter = (el.filterSjInput?.value || '').trim().toLowerCase();
       const tujuan = el.filterTujuan.value || '';
-      return records.filter((r) => {
+      const sortBy = el.sortHistoryBy?.value || 'date_desc';
+
+      const filtered = records.filter((r) => {
         // Hanya transaksi yang sudah di-approve SPV dan Lead Warehouse yang muncul di Riwayat
         const ap = normalizeApproval(r.approval);
         if (!ap.spv || !ap.lead) return false;
 
+        const recCat = resolveRecordCategory(r).toLowerCase();
+        if (category && recCat !== category) return false;
+
         const k = getLocalDateKey(r.timestamp);
         if (from && (!k || k < from)) return false;
         if (to && (!k || k > to)) return false;
+
+        const sj = String(r.noSuratJalan || '').trim().toLowerCase();
+        if (sjFilter && !sj.includes(sjFilter)) return false;
+
         if (tujuan && String(r.tujuan || '').trim() !== tujuan) return false;
         if (q && !String(r.namaBarang || '').toLowerCase().includes(q)) return false;
         return true;
+      });
+
+      return filtered.sort((a, b) => {
+        const timeA = new Date(a.timestamp || 0).getTime() || 0;
+        const timeB = new Date(b.timestamp || 0).getTime() || 0;
+        const catA = resolveRecordCategory(a);
+        const catB = resolveRecordCategory(b);
+        const recA = String(a.tujuan || '').trim();
+        const recB = String(b.tujuan || '').trim();
+        const sjA = String(a.noSuratJalan || '').trim();
+        const sjB = String(b.noSuratJalan || '').trim();
+
+        switch (sortBy) {
+          case 'date_asc':
+            return timeA - timeB;
+          case 'category_asc':
+            return catA.localeCompare(catB, 'id', { numeric: true }) || (timeB - timeA);
+          case 'category_desc':
+            return catB.localeCompare(catA, 'id', { numeric: true }) || (timeB - timeA);
+          case 'recipient_asc':
+            return recA.localeCompare(recB, 'id', { numeric: true }) || (timeB - timeA);
+          case 'recipient_desc':
+            return recB.localeCompare(recA, 'id', { numeric: true }) || (timeB - timeA);
+          case 'sj_asc':
+            return sjA.localeCompare(sjB, 'id', { numeric: true }) || (timeB - timeA);
+          case 'date_desc':
+          default:
+            return timeB - timeA;
+        }
       });
     }
 
@@ -1377,8 +1447,10 @@
       if (el.printFilterSummary) {
         const parts = ['Status: Approved SPV & Lead'];
         if (el.searchInput.value.trim()) parts.push(`Barang: "${el.searchInput.value.trim()}"`);
+        if (el.filterCategory?.value) parts.push(`Jenis: ${el.filterCategory.value}`);
         if (el.filterDateFrom.value || el.filterDateTo.value) parts.push(`Periode: ${el.filterDateFrom.value || '...'} s/d ${el.filterDateTo.value || '...'}`);
-        if (el.filterTujuan.value) parts.push(`Tujuan: ${el.filterTujuan.value}`);
+        if (el.filterSjInput?.value.trim()) parts.push(`No. SJ: "${el.filterSjInput.value.trim()}"`);
+        if (el.filterTujuan.value) parts.push(`Pengambil: ${el.filterTujuan.value}`);
         el.printFilterSummary.textContent = parts.join(' • ');
       }
     }
@@ -2005,9 +2077,12 @@
 
     el.btnSyncStock.addEventListener('click', () => syncFromSheet(true));
     el.searchInput.addEventListener('input', renderHistory);
+    el.filterCategory?.addEventListener('change', renderHistory);
     el.filterDateFrom.addEventListener('change', renderHistory);
     el.filterDateTo.addEventListener('change', renderHistory);
+    el.filterSjInput?.addEventListener('input', renderHistory);
     el.filterTujuan.addEventListener('change', renderHistory);
+    el.sortHistoryBy?.addEventListener('change', renderHistory);
 
     el.btnOpenSettings.addEventListener('click', () => {
       el.gasUrlInput.value = gasUrl;
