@@ -95,25 +95,31 @@
         </div>
 
         <form id="entryForm" class="mt-5 space-y-4" novalidate>
-          <div class="relative">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label for="namaBarang" class="block text-sm font-medium text-slate-700">
-                Nama Barang <span class="text-rose-600">*</span>
-              </label>
-              <span id="stockBadge" class="text-xs font-medium text-indigo-600"></span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="kategoriBarang" class="block text-sm font-medium text-slate-700 mb-1.5">Kategori Barang</label>
+              <select id="kategoriBarang" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                <option value="">Semua Kategori</option>
+                <option value="Equipment">Equipment</option>
+                <option value="Parts">Parts (MT-PT)</option>
+                <option value="Piping">Piping (MT-PP)</option>
+                <option value="Welder">Welder (MT-WL)</option>
+                <option value="Civil">Civil (MT-CV)</option>
+                <option value="Painting">Painting (MT-PN)</option>
+              </select>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 mb-2" id="categoryFilterBar" aria-label="Filter Kategori Barang">
-              <button type="button" data-cat="" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition">Semua</button>
-              <button type="button" data-cat="Parts" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Parts</button>
-              <button type="button" data-cat="Piping" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Piping</button>
-              <button type="button" data-cat="Welder" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Welder</button>
-              <button type="button" data-cat="Civil" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Civil</button>
-              <button type="button" data-cat="Painting" class="cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Painting</button>
-            </div>
-            <div class="relative">
-              <input type="text" id="namaBarang" required autocomplete="off" placeholder="Ketik nama barang, kode (MT-PT-001), atau kategori..." class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
-              <button type="button" id="btnClearNama" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">&times;</button>
-              <div id="namaSuggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100 z-40"></div>
+            <div class="sm:col-span-2 relative">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="namaBarang" class="block text-sm font-medium text-slate-700">
+                  Nama Barang <span class="text-rose-600">*</span>
+                </label>
+                <span id="stockBadge" class="text-xs font-medium text-indigo-600"></span>
+              </div>
+              <div class="relative">
+                <input type="text" id="namaBarang" required autocomplete="off" placeholder="Ketik nama barang, kode (MT-PT-001), atau kategori..." class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                <button type="button" id="btnClearNama" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">&times;</button>
+                <div id="namaSuggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-slate-200 shadow-lg max-h-64 overflow-y-auto divide-y divide-slate-100 z-40"></div>
+              </div>
             </div>
           </div>
 
@@ -430,6 +436,7 @@
     };
 
     const CATEGORY_STYLES = {
+      Equipment: 'bg-rose-50 text-rose-700 border-rose-200',
       Parts: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       Piping: 'bg-sky-50 text-sky-700 border-sky-200',
       Welder: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -836,6 +843,7 @@
       btnPrintPdf: $('btnPrintPdf'),
       printFilterSummary: $('printFilterSummary'),
       entryForm: $('entryForm'),
+      kategoriBarang: $('kategoriBarang'),
       namaBarang: $('namaBarang'),
       btnClearNama: $('btnClearNama'),
       namaSuggestions: $('namaSuggestions'),
@@ -1066,11 +1074,70 @@
       return CATEGORY_STYLES[cat] || 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
+    function normalizeCategoryLabel(rawCat) {
+      const cleaned = String(rawCat || '').trim();
+      if (!cleaned) return '';
+      const lower = cleaned.toLowerCase();
+      const map = {
+        equipment: 'Equipment',
+        parts: 'Parts',
+        part: 'Parts',
+        piping: 'Piping',
+        welder: 'Welder',
+        civil: 'Civil',
+        painting: 'Painting'
+      };
+      return map[lower] || cleaned;
+    }
+
+    function getAvailableCategories() {
+      const baseOrder = ['Equipment', 'Parts', 'Piping', 'Welder', 'Civil', 'Painting'];
+      const found = new Set();
+      stockList.forEach((s) => {
+        const cat = normalizeCategoryLabel(s.kategori);
+        if (cat) found.add(cat);
+      });
+      return Array.from(found).sort((a, b) => {
+        const ia = baseOrder.indexOf(a);
+        const ib = baseOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+    }
+
+    function renderCategoryControls() {
+      const categories = getAvailableCategories();
+      if (selectedCategory && !categories.some((c) => c.toLowerCase() === selectedCategory.toLowerCase())) {
+        selectedCategory = '';
+      }
+
+      if (el.kategoriBarang) {
+        const optionsHtml = [
+          '<option value="">Semua Kategori</option>',
+          ...categories.map((cat) => {
+            const suffix = NEXT_CODES[cat] ? ` (${NEXT_CODES[cat].slice(0, 5)})` : '';
+            return `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}${escapeHtml(suffix)}</option>`;
+          })
+        ].join('');
+        el.kategoriBarang.innerHTML = optionsHtml;
+        el.kategoriBarang.value = selectedCategory;
+      }
+
+      const bar = document.getElementById('categoryFilterBar');
+      if (bar) {
+        bar.remove();
+      }
+    }
+
     function sortStockByCategory(list) {
-      const order = ['Parts', 'Piping', 'Welder', 'Civil', 'Painting'];
+      const order = getAvailableCategories();
       return [...list].sort((a, b) => {
-        const ia = order.indexOf(a.kategori || '');
-        const ib = order.indexOf(b.kategori || '');
+        const ca = normalizeCategoryLabel(a.kategori || '');
+        const cb = normalizeCategoryLabel(b.kategori || '');
+        const ia = order.indexOf(ca);
+        const ib = order.indexOf(cb);
         const ra = ia === -1 ? 99 : ia;
         const rb = ib === -1 ? 99 : ib;
         if (ra !== rb) return ra - rb;
@@ -1081,23 +1148,24 @@
     function renderNamaSuggestions(query = '') {
       const q = String(query || '').trim().toLowerCase();
       const sorted = sortStockByCategory(stockList);
-      const base = selectedCategory
-        ? sorted.filter((s) => String(s.kategori || '').toLowerCase() === selectedCategory.toLowerCase())
+      const activeCat = normalizeCategoryLabel(selectedCategory);
+      const base = activeCat
+        ? sorted.filter((s) => normalizeCategoryLabel(s.kategori || '').toLowerCase() === activeCat.toLowerCase())
         : sorted;
       const matches = (q
         ? base.filter((s) =>
             String(s.nama || '').toLowerCase().includes(q) ||
             String(s.kode || '').toLowerCase().includes(q) ||
-            String(s.kategori || '').toLowerCase().includes(q) ||
+            normalizeCategoryLabel(s.kategori || '').toLowerCase().includes(q) ||
             String(s.merk || '').toLowerCase().includes(q)
           )
         : base).slice(0, 60);
 
       if (!matches.length) {
-        const nextHint = selectedCategory && NEXT_CODES[selectedCategory]
-          ? ` (Kode berikutnya: ${NEXT_CODES[selectedCategory]})`
+        const nextHint = activeCat && NEXT_CODES[activeCat]
+          ? ` (Kode berikutnya: ${NEXT_CODES[activeCat]})`
           : '';
-        el.namaSuggestions.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-500">Tidak ada barang cocok${escapeHtml(nextHint)}.</div>`;
+        el.namaSuggestions.innerHTML = `<div class="px-3.5 py-3 text-xs text-slate-500">Tidak ada barang pada kategori ${escapeHtml(activeCat || 'ini')}${escapeHtml(nextHint)}.</div>`;
         el.namaSuggestions.classList.remove('hidden');
         return;
       }
@@ -1105,8 +1173,8 @@
       const groupedHtml = [];
       let currentCat = '';
       matches.forEach((s) => {
-        const cat = s.kategori || 'Umum';
-        if (!selectedCategory && cat !== currentCat) {
+        const cat = normalizeCategoryLabel(s.kategori || '') || 'Umum';
+        if (!activeCat && cat !== currentCat) {
           currentCat = cat;
           const nextCode = NEXT_CODES[cat] ? ` • Next: ${NEXT_CODES[cat]}` : '';
           groupedHtml.push(
@@ -1137,6 +1205,9 @@
       if (!item) {
         el.stockBadge.textContent = selectedCategory && NEXT_CODES[selectedCategory] ? `Next: ${NEXT_CODES[selectedCategory]}` : '';
         return;
+      }
+      if (el.kategoriBarang && item.kategori) {
+        el.kategoriBarang.value = item.kategori;
       }
       const cat = item.kategori ? `[${item.kategori}] ` : '';
       el.stockBadge.textContent = `${cat}Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'EA'}`;
@@ -1369,8 +1440,12 @@
         const data = await res.json();
         if (!data || !data.ok) throw new Error(data?.error || 'Respons tidak valid');
         if (Array.isArray(data.stock) && data.stock.length) {
-          stockList = data.stock;
+          stockList = data.stock.map((s) => ({
+            ...s,
+            kategori: normalizeCategoryLabel(s.kategori || '')
+          }));
           safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
+          renderCategoryControls();
         }
         if (Array.isArray(data.records)) {
           const existingMap = new Map(records.map((r) => [r.id, normalizeApproval(r.approval)]));
@@ -1581,18 +1656,16 @@
     });
 
     // Events: Category filter, Autocomplete & Input Form
-    document.getElementById('categoryFilterBar')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.cat-pill[data-cat]');
-      if (!btn) return;
-      selectedCategory = btn.getAttribute('data-cat') || '';
-      document.querySelectorAll('#categoryFilterBar .cat-pill').forEach((pill) => {
-        const active = (pill.getAttribute('data-cat') || '') === selectedCategory;
-        pill.className = active
-          ? 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition'
-          : 'cat-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-      });
+    function applyCategorySelection(cat) {
+      selectedCategory = normalizeCategoryLabel(cat || '');
+      renderCategoryControls();
       renderNamaSuggestions(el.namaBarang.value);
       updateStockBadge();
+    }
+
+    el.kategoriBarang?.addEventListener('change', (e) => {
+      applyCategorySelection(e.target.value || '');
+      el.namaBarang.focus();
     });
 
     el.namaBarang.addEventListener('focus', () => renderNamaSuggestions(el.namaBarang.value));
@@ -1603,6 +1676,10 @@
       if (hit) {
         el.kodeBarang.value = hit.kode;
         el.satuan.value = hit.satuan || 'EA';
+        if (hit.kategori && el.kategoriBarang) {
+          selectedCategory = normalizeCategoryLabel(hit.kategori);
+          renderCategoryControls();
+        }
       }
       updateStockBadge();
     });
@@ -1616,6 +1693,10 @@
       if (hit) {
         el.kodeBarang.value = hit.kode;
         el.satuan.value = hit.satuan || 'EA';
+        if (hit.kategori && el.kategoriBarang) {
+          selectedCategory = normalizeCategoryLabel(hit.kategori);
+          renderCategoryControls();
+        }
       }
       el.btnClearNama.classList.remove('hidden');
       el.namaSuggestions.classList.add('hidden');
@@ -1628,13 +1709,14 @@
       updateStockBadge();
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions') && !e.target.closest('#categoryFilterBar')) {
+      if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions')) {
         el.namaSuggestions.classList.add('hidden');
       }
     });
 
     el.btnResetForm.addEventListener('click', () => {
       el.entryForm.reset();
+      applyCategorySelection('');
       el.satuan.value = 'pcs';
       el.stockBadge.textContent = '';
     });
@@ -1651,10 +1733,13 @@
       el.btnSubmit.disabled = true;
       el.submitText.textContent = 'Menyimpan...';
       try {
+        const hit = findStockByName(namaBarang);
+        const kategori = (el.kategoriBarang?.value || hit?.kategori || '').trim();
         const payload = {
           id: 'TRX-' + Date.now(),
           timestamp: new Date().toISOString(),
           kodeBarang: el.kodeBarang.value.trim(),
+          kategori,
           namaBarang,
           jumlah,
           satuan: el.satuan.value.trim() || 'pcs',
@@ -1665,12 +1750,12 @@
         const status = await postToSheet(payload);
         records.unshift({ ...payload, status, approval: normalizeApproval(null) });
         safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
-        const hit = findStockByName(namaBarang);
         if (hit) {
           hit.stok = Math.max(0, Number(hit.stok || 0) - jumlah);
           safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
         }
         el.entryForm.reset();
+        applyCategorySelection('');
         el.satuan.value = 'pcs';
         el.stockBadge.textContent = '';
         showToast(status === 'synced' ? 'Tersimpan & dikirim ke Google Sheets.' : 'Tersimpan lokal.', 'success');
@@ -1785,6 +1870,7 @@
     updateClock();
     setInterval(updateClock, 1000);
     renderConnectionBadge();
+    renderCategoryControls();
     if (activeView === 'admin' && !isAdmin) activeView = 'input';
     syncAdminUI();
     setActiveView(activeView);
