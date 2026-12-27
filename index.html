@@ -161,6 +161,37 @@
             </div>
           </div>
 
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btnAddItemToCart" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2.5 px-4 text-sm transition">
+              <span>+ Tambah ke Daftar Pengambilan</span>
+            </button>
+            <span id="cartSummaryText" class="text-xs font-medium text-slate-500">0 item dalam daftar</span>
+          </div>
+
+          <div id="cartContainer" class="rounded-xl border border-slate-200 bg-slate-50/70 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Daftar Barang pada Pengambilan Ini</span>
+              <button type="button" id="btnClearCart" class="text-rose-600 hover:underline hidden">Kosongkan</button>
+            </div>
+            <div id="cartEmptyState" class="px-4 py-5 text-center text-xs text-slate-500">
+              Belum ada barang ditambahkan. Klik <strong>+ Tambah ke Daftar Pengambilan</strong> untuk memasukkan beberapa barang sekaligus, atau langsung simpan jika hanya 1 barang.
+            </div>
+            <div class="overflow-x-auto">
+              <table id="cartTable" class="hidden min-w-full divide-y divide-slate-200 text-xs">
+                <thead class="bg-white text-[11px] font-semibold uppercase text-slate-500">
+                  <tr>
+                    <th class="px-3 py-2 text-left">Kategori</th>
+                    <th class="px-3 py-2 text-left">Kode</th>
+                    <th class="px-3 py-2 text-left">Nama Barang</th>
+                    <th class="px-3 py-2 text-right">Jumlah</th>
+                    <th class="px-3 py-2 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="cartBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
           <button type="submit" id="btnSubmit" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white font-semibold py-3 px-4 text-sm shadow-sm transition">
             <span id="submitText">Simpan Barang Keluar</span>
           </button>
@@ -847,6 +878,12 @@
       noSuratJalan: $('noSuratJalan'),
       tujuan: $('tujuan'),
       keterangan: $('keterangan'),
+      btnAddItemToCart: $('btnAddItemToCart'),
+      btnClearCart: $('btnClearCart'),
+      cartSummaryText: $('cartSummaryText'),
+      cartEmptyState: $('cartEmptyState'),
+      cartTable: $('cartTable'),
+      cartBody: $('cartBody'),
       btnSubmit: $('btnSubmit'),
       submitText: $('submitText'),
       kpiTodayCount: $('kpiTodayCount'),
@@ -949,6 +986,7 @@
     let gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || '').trim();
     let activeView = safeGetStorage(STORAGE_KEYS.ACTIVE_VIEW) || 'input';
     let selectedCategory = '';
+    let pendingItems = [];
     let isAdmin = false;
     let isSubmitting = false;
 
@@ -1200,8 +1238,76 @@
       if (el.kategoriBarang && item.kategori) {
         el.kategoriBarang.value = item.kategori;
       }
+      const reserved = pendingItems
+        .filter((p) => (p.kodeBarang && item.kode && p.kodeBarang === item.kode) || String(p.namaBarang || '').toLowerCase() === String(item.nama || '').toLowerCase())
+        .reduce((sum, p) => sum + (Number(p.jumlah) || 0), 0);
+      const remaining = Math.max(0, Number(item.stok || 0) - reserved);
       const cat = item.kategori ? `[${item.kategori}] ` : '';
-      el.stockBadge.textContent = `${cat}Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'EA'}`;
+      el.stockBadge.textContent = reserved > 0
+        ? `${cat}Sisa stok: ${remaining} (terdaftar di list: ${reserved}) ${item.satuan || 'EA'}`
+        : `${cat}Sisa stok: ${Number(item.stok || 0)} ${item.satuan || 'EA'}`;
+    }
+
+    function renderPendingCart() {
+      const count = pendingItems.length;
+      if (el.cartSummaryText) {
+        el.cartSummaryText.textContent = count > 0 ? `${count} item siap disimpan` : '0 item dalam daftar';
+      }
+      if (el.btnClearCart) {
+        el.btnClearCart.classList.toggle('hidden', count === 0);
+      }
+      if (el.cartEmptyState) {
+        el.cartEmptyState.classList.toggle('hidden', count > 0);
+      }
+      if (el.cartTable) {
+        el.cartTable.classList.toggle('hidden', count === 0);
+      }
+      if (el.submitText && !isSubmitting) {
+        el.submitText.textContent = count > 1
+          ? `Simpan ${count} Barang Keluar`
+          : 'Simpan Barang Keluar';
+      }
+      if (!el.cartBody) return;
+
+      el.cartBody.innerHTML = pendingItems.map((item, idx) => `
+        <tr>
+          <td class="px-3 py-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getCategoryBadgeClass(item.kategori)}">${escapeHtml(item.kategori || '-')}</span>
+          </td>
+          <td class="px-3 py-2 font-mono text-[11px] text-slate-600 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
+          <td class="px-3 py-2 font-medium text-slate-900">${escapeHtml(item.namaBarang)}</td>
+          <td class="px-3 py-2 text-right font-semibold whitespace-nowrap">${Number(item.jumlah)} ${escapeHtml(item.satuan || 'EA')}</td>
+          <td class="px-3 py-2 text-right whitespace-nowrap">
+            <button type="button" data-remove-cart="${idx}" class="text-rose-600 hover:underline font-medium">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetItemFieldsOnly() {
+      el.namaBarang.value = '';
+      el.kodeBarang.value = '';
+      el.jumlah.value = '';
+      el.satuan.value = 'EA';
+      el.btnClearNama.classList.add('hidden');
+      updateStockBadge();
+    }
+
+    function collectCurrentItemInput() {
+      const namaBarang = el.namaBarang.value.trim();
+      const jumlah = Number(el.jumlah.value);
+      if (!namaBarang || !Number.isFinite(jumlah) || jumlah <= 0) {
+        return null;
+      }
+      const hit = findStockByName(namaBarang);
+      const kategori = normalizeCategoryLabel((el.kategoriBarang?.value || hit?.kategori || '').trim());
+      return {
+        kodeBarang: (el.kodeBarang.value || hit?.kode || '').trim(),
+        kategori,
+        namaBarang,
+        jumlah,
+        satuan: (el.satuan.value || hit?.satuan || 'EA').trim() || 'EA'
+      };
     }
 
     function getLocalDateKey(iso) {
@@ -1635,6 +1741,21 @@
     el.btnCloseEdit?.addEventListener('click', closeEditModal);
     el.btnCancelEdit?.addEventListener('click', closeEditModal);
     el.editForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = el.editTrxId.value;
+      const trx = records.find((r) => r.id === id);
+      if (!trx) return;
+      const nextJumlah = Number(el.editJumlah.value);
+      if (!el.editNamaBarang.value.trim() || !Number.isFinite(nextJumlah) || nextJumlah <= 0) {
+        return showToast('Nama barang dan jumlah harus valid.', 'error');
+      }
+      trx.kodeBarang = el.editKodeBarang.value.trim();
+      trx.namaBarang = el.editNamaBarang.value.trim();
+      trx.jumlah = nextJumlah;
+      trx.satuan = el.editSatuan.value.trim() || 'pcs';
+      trx.noSuratJalan = el.editNoSuratJalan.value.trim();
+      trx.tujuan = el.editTujuan.value.trim();
       trx.keterangan = el.editKeterangan.value.trim();
       safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
       closeEditModal();
@@ -1645,19 +1766,20 @@
       showToast('Perubahan transaksi disimpan.', 'success');
     });
 
-    // Events: Category filter, Autocomplete & Input Form
     function applyCategorySelection(cat) {
-      selectedCategory = normalizeCategoryLabel(cat || '');
-      renderCategoryControls();
-      renderNamaSuggestions(el.namaBarang.value);
+      selectedCategory = normalizeCategoryLabel(cat);
+      if (el.kategoriBarang) el.kategoriBarang.value = selectedCategory;
       updateStockBadge();
+      if (!el.namaSuggestions.classList.contains('hidden')) {
+        renderNamaSuggestions(el.namaBarang.value);
+      }
     }
 
-    el.kategoriBarang?.addEventListener('change', (e) => {
-      applyCategorySelection(e.target.value || '');
-      el.namaBarang.focus();
+    el.kategoriBarang?.addEventListener('change', () => {
+      applyCategorySelection(el.kategoriBarang.value);
     });
 
+    // Events: Autocomplete & Input Form
     el.namaBarang.addEventListener('focus', () => renderNamaSuggestions(el.namaBarang.value));
     el.namaBarang.addEventListener('input', () => {
       el.btnClearNama.classList.toggle('hidden', !el.namaBarang.value.trim());
@@ -1668,7 +1790,7 @@
         el.satuan.value = hit.satuan || 'EA';
         if (hit.kategori && el.kategoriBarang) {
           selectedCategory = normalizeCategoryLabel(hit.kategori);
-          renderCategoryControls();
+          el.kategoriBarang.value = selectedCategory;
         }
       }
       updateStockBadge();
@@ -1679,13 +1801,13 @@
       const nama = btn.getAttribute('data-nama');
       const kode = btn.getAttribute('data-kode');
       el.namaBarang.value = nama;
-      const hit = stockList.find((s) => s.kode === kode && s.nama === nama) || findStockByName(nama);
+      const hit = stockList.find((s) => (kode && s.kode === kode) || s.nama === nama) || findStockByName(nama);
       if (hit) {
         el.kodeBarang.value = hit.kode;
         el.satuan.value = hit.satuan || 'EA';
         if (hit.kategori && el.kategoriBarang) {
           selectedCategory = normalizeCategoryLabel(hit.kategori);
-          renderCategoryControls();
+          el.kategoriBarang.value = selectedCategory;
         }
       }
       el.btnClearNama.classList.remove('hidden');
@@ -1704,48 +1826,122 @@
       }
     });
 
+    el.btnAddItemToCart?.addEventListener('click', () => {
+      const item = collectCurrentItemInput();
+      if (!item) {
+        showToast('Isi Nama Barang dan Jumlah (> 0) terlebih dahulu sebelum menambah ke daftar.', 'error');
+        return;
+      }
+      const existingIdx = pendingItems.findIndex(
+        (p) => String(p.namaBarang || '').toLowerCase() === item.namaBarang.toLowerCase()
+          && String(p.satuan || '').toLowerCase() === item.satuan.toLowerCase()
+      );
+      if (existingIdx !== -1) {
+        pendingItems[existingIdx].jumlah = Number(pendingItems[existingIdx].jumlah || 0) + item.jumlah;
+      } else {
+        pendingItems.push(item);
+      }
+      renderPendingCart();
+      resetItemFieldsOnly();
+      showToast(`"${item.namaBarang}" ditambahkan ke daftar pengambilan.`, 'success');
+    });
+
+    el.btnClearCart?.addEventListener('click', () => {
+      pendingItems = [];
+      renderPendingCart();
+      updateStockBadge();
+      showToast('Daftar barang dikosongkan.', 'info');
+    });
+
+    el.cartBody?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-cart]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-remove-cart'));
+      if (!Number.isInteger(idx) || idx < 0 || idx >= pendingItems.length) return;
+      pendingItems.splice(idx, 1);
+      renderPendingCart();
+      updateStockBadge();
+    });
+
     el.entryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
-      const namaBarang = el.namaBarang.value.trim();
-      const jumlah = Number(el.jumlah.value);
-      if (!namaBarang || !Number.isFinite(jumlah) || jumlah <= 0) {
-        return showToast('Nama barang dan jumlah wajib diisi dengan benar.', 'error');
+
+      const itemsToSave = [...pendingItems];
+      const currentInput = collectCurrentItemInput();
+      if (currentInput) {
+        itemsToSave.push(currentInput);
+      } else if (el.namaBarang.value.trim() || el.jumlah.value.trim()) {
+        if (!itemsToSave.length) {
+          return showToast('Nama barang dan jumlah wajib diisi dengan benar.', 'error');
+        }
       }
+
+      if (!itemsToSave.length) {
+        return showToast('Tambahkan minimal 1 barang untuk disimpan.', 'error');
+      }
+
       isSubmitting = true;
       el.btnSubmit.disabled = true;
-      el.submitText.textContent = 'Menyimpan...';
+      el.submitText.textContent = `Menyimpan ${itemsToSave.length} item...`;
+
       try {
-        const hit = findStockByName(namaBarang);
-        const kategori = (el.kategoriBarang?.value || hit?.kategori || '').trim();
-        const payload = {
-          id: 'TRX-' + Date.now(),
-          timestamp: new Date().toISOString(),
-          kodeBarang: el.kodeBarang.value.trim(),
-          kategori,
-          namaBarang,
-          jumlah,
-          satuan: el.satuan.value.trim() || 'pcs',
-          noSuratJalan: el.noSuratJalan.value.trim(),
-          tujuan: el.tujuan.value.trim(),
-          keterangan: el.keterangan.value.trim()
-        };
-        const status = await postToSheet(payload);
-        records.unshift({ ...payload, status, approval: normalizeApproval(null) });
-        safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
-        if (hit) {
-          hit.stok = Math.max(0, Number(hit.stok || 0) - jumlah);
-          safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
+        const batchId = 'BATCH-' + Date.now();
+        const timestamp = new Date().toISOString();
+        const noSuratJalan = el.noSuratJalan.value.trim();
+        const tujuan = el.tujuan.value.trim();
+        const keterangan = el.keterangan.value.trim();
+
+        let syncedCount = 0;
+
+        for (let i = 0; i < itemsToSave.length; i++) {
+          const item = itemsToSave[i];
+          const payload = {
+            id: `${batchId}-${i + 1}`,
+            batchId,
+            timestamp,
+            kodeBarang: item.kodeBarang,
+            kategori: item.kategori,
+            namaBarang: item.namaBarang,
+            jumlah: item.jumlah,
+            satuan: item.satuan || 'EA',
+            noSuratJalan,
+            tujuan,
+            keterangan
+          };
+
+          const status = await postToSheet(payload);
+          if (status === 'synced') syncedCount++;
+
+          records.unshift({ ...payload, status, approval: normalizeApproval(null) });
+
+          const hit = findStockByName(item.namaBarang);
+          if (hit) {
+            hit.stok = Math.max(0, Number(hit.stok || 0) - Number(item.jumlah || 0));
+          }
         }
+
+        safeSetStorage(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        safeSetStorage(STORAGE_KEYS.STOCK, JSON.stringify(stockList));
+
+        pendingItems = [];
         el.entryForm.reset();
         applyCategorySelection('');
-        el.satuan.value = 'pcs';
+        el.satuan.value = 'EA';
         el.stockBadge.textContent = '';
-        showToast(status === 'synced' ? 'Tersimpan & dikirim ke Google Sheets.' : 'Tersimpan lokal.', 'success');
+        renderPendingCart();
+
+        if (gasUrl && syncedCount === itemsToSave.length) {
+          showToast(`${itemsToSave.length} barang tersimpan & dikirim ke Google Sheets.`, 'success');
+        } else if (gasUrl && syncedCount > 0) {
+          showToast(`${syncedCount}/${itemsToSave.length} barang terkirim ke Sheet, sisanya tersimpan lokal.`, 'warning');
+        } else {
+          showToast(`${itemsToSave.length} barang tersimpan lokal (antrean approval Admin).`, 'success');
+        }
       } finally {
         isSubmitting = false;
         el.btnSubmit.disabled = false;
-        el.submitText.textContent = 'Simpan Barang Keluar';
+        renderPendingCart();
       }
     });
 
