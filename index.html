@@ -15,6 +15,18 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    #printReportHeader { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; }
+      header, #viewInput, #settingsModal, #toastContainer, .no-print { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      #viewHistory { display: block !important; }
+      #printReportHeader { display: block !important; margin-bottom: 12px; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -149,7 +161,12 @@
 
     <!-- HALAMAN 2: RIWAYAT & DASHBOARD -->
     <section id="viewHistory" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="printReportHeader" class="border-b border-slate-300 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Laporan Riwayat Barang Keluar</h2>
+        <p id="printFilterSummary" class="text-xs text-slate-600 mt-1">Filter: Semua data</p>
+        <p id="printGeneratedAt" class="text-[11px] text-slate-500 mt-0.5"></p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 class="text-lg font-bold text-slate-900">Dashboard &amp; Riwayat Barang Keluar</h2>
           <p class="text-xs sm:text-sm text-slate-500">Ringkasan KPI, pencarian nama barang, filter tanggal/tujuan, dan ekspor CSV</p>
@@ -181,15 +198,15 @@
           <p id="kpiLowStockSub" class="mt-1 text-xs text-slate-500 truncate">Ambang batas &le; 25 unit</p>
         </div>
       </section>
-
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
         <div class="p-5 border-b border-slate-100 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-slate-900">Riwayat Barang Keluar</h3>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 no-print">
               <button type="button" id="btnSyncStock" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Sinkronkan Sheet</button>
               <button type="button" id="btnSeedDemo" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100">+ Uji Coba Data</button>
               <button type="button" id="btnExportCsv" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 hover:bg-slate-50">Ekspor CSV</button>
+              <button type="button" id="btnPrintPdf" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">Cetak / PDF</button>
               <button type="button" id="btnClearAll" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus Semua</button>
             </div>
           </div>
@@ -214,7 +231,7 @@
                 <th class="px-4 py-3 text-left">No. Surat Jalan</th>
                 <th class="px-4 py-3 text-left">Tujuan</th>
                 <th class="px-4 py-3 text-center">Status</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
+                <th class="px-4 py-3 text-right no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="historyBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -308,6 +325,9 @@
       btnSyncStock: $('btnSyncStock'),
       btnSeedDemo: $('btnSeedDemo'),
       btnExportCsv: $('btnExportCsv'),
+      btnPrintPdf: $('btnPrintPdf'),
+      printFilterSummary: $('printFilterSummary'),
+      printGeneratedAt: $('printGeneratedAt'),
       btnClearAll: $('btnClearAll'),
       settingsModal: $('settingsModal'),
       btnOpenSettings: $('btnOpenSettings'),
@@ -485,7 +505,7 @@
           <td class="px-4 py-3 text-xs">${escapeHtml(r.noSuratJalan || '-')}</td>
           <td class="px-4 py-3 text-xs">${escapeHtml(r.tujuan || '-')}</td>
           <td class="px-4 py-3 text-center">${badge}</td>
-          <td class="px-4 py-3 text-right"><button type="button" data-del="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Hapus</button></td>
+          <td class="px-4 py-3 text-right no-print"><button type="button" data-del="${escapeHtml(r.id)}" class="text-xs text-rose-600 hover:underline">Hapus</button></td>
         `;
         el.historyBody.appendChild(tr);
       });
@@ -685,6 +705,26 @@
     });
 
     el.btnSyncStock.addEventListener('click', () => syncFromSheet(true));
+    el.btnPrintPdf.addEventListener('click', () => {
+      const parts = [];
+      const q = (el.searchInput.value || '').trim();
+      const from = el.filterDateFrom.value || '';
+      const to = el.filterDateTo.value || '';
+      const tujuan = el.filterTujuan.value || '';
+      if (q) parts.push(`Nama: "${q}"`);
+      if (from || to) parts.push(`Tanggal: ${from || 'awal'} s/d ${to || 'akhir'}`);
+      if (tujuan) parts.push(`Tujuan: ${tujuan}`);
+      if (el.printFilterSummary) {
+        el.printFilterSummary.textContent = `Filter: ${parts.length ? parts.join(' • ') : 'Semua data'} (${el.historyBody.children.length} baris)`;
+      }
+      if (el.printGeneratedAt) {
+        el.printGeneratedAt.textContent = `Dicetak pada: ${new Date().toLocaleString('id-ID')}`;
+      }
+      const prevTitle = document.title;
+      document.title = `Laporan-Barang-Keluar-${getLocalDateKey(new Date())}`;
+      window.print();
+      document.title = prevTitle;
+    });
     el.searchInput.addEventListener('input', renderHistory);
     el.filterDateFrom.addEventListener('change', renderHistory);
     el.filterDateTo.addEventListener('change', renderHistory);
