@@ -84,14 +84,6 @@
             <h2 class="text-lg font-bold text-slate-900">Form Entry Barang Keluar</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cari nama barang untuk auto-fill kode, satuan, dan sisa stok</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnResetForm" class="text-xs font-medium text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 transition">
-              Reset Form
-            </button>
-            <button type="button" id="btnGoHistory" class="text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
-              Buka Riwayat &rarr;
-            </button>
-          </div>
         </div>
 
         <form id="entryForm" class="mt-5 space-y-4" novalidate>
@@ -857,7 +849,6 @@
       keterangan: $('keterangan'),
       btnSubmit: $('btnSubmit'),
       submitText: $('submitText'),
-      btnResetForm: $('btnResetForm'),
       kpiTodayCount: $('kpiTodayCount'),
       kpiTodaySub: $('kpiTodaySub'),
       kpiTotalCount: $('kpiTotalCount'),
@@ -1486,7 +1477,6 @@
     el.navViewInput.addEventListener('click', () => setActiveView('input'));
     el.navViewHistory.addEventListener('click', () => setActiveView('history'));
     el.navViewAdmin.addEventListener('click', () => setActiveView('admin'));
-    el.btnGoHistory.addEventListener('click', () => setActiveView('history'));
     el.btnBackToInput.addEventListener('click', () => setActiveView('input'));
     el.btnPrintPdf.addEventListener('click', () => {
       const filtered = getFilteredRecords();
@@ -1712,13 +1702,6 @@
       if (!e.target.closest('#namaBarang') && !e.target.closest('#namaSuggestions')) {
         el.namaSuggestions.classList.add('hidden');
       }
-    });
-
-    el.btnResetForm.addEventListener('click', () => {
-      el.entryForm.reset();
-      applyCategorySelection('');
-      el.satuan.value = 'pcs';
-      el.stockBadge.textContent = '';
     });
 
     el.entryForm.addEventListener('submit', async (e) => {
