@@ -305,18 +305,30 @@
         <div id="emptyState" class="hidden py-12 px-6 text-center text-sm text-slate-500">Belum ada riwayat barang keluar.</div>
 
         <!-- BLOK PENGESAHAN CETAK PDF -->
-        <div id="printApprovalFooter" class="p-5 border-t border-slate-300 text-xs text-slate-700 grid-cols-2 gap-4">
-          <div class="rounded-xl border border-slate-300 p-4">
-            <div class="font-semibold text-slate-900">Disahkan oleh Supervisor</div>
-            <div id="printSpvStatus" class="mt-1 text-[11px] text-slate-600">Menunggu verifikasi</div>
-            <div class="h-14"></div>
-            <div id="printSpvName" class="border-t border-slate-400 pt-1 font-semibold text-slate-900">( ______________________ )</div>
-          </div>
-          <div class="rounded-xl border border-slate-300 p-4">
-            <div class="font-semibold text-slate-900">Disahkan oleh Lead Warehouse</div>
-            <div id="printLeadStatus" class="mt-1 text-[11px] text-slate-600">Menunggu verifikasi</div>
-            <div class="h-14"></div>
-            <div id="printLeadName" class="border-t border-slate-400 pt-1 font-semibold text-slate-900">( ______________________ )</div>
+        <div id="printApprovalFooter" class="p-5 border-t border-slate-300 text-xs text-slate-700 grid-cols-1">
+          <div class="ml-auto w-full sm:w-80 rounded-xl border border-slate-300 p-4 bg-white">
+            <div id="printLocationDate" class="text-slate-700 font-medium">Sumbawa, -- --- ----</div>
+            <div class="mt-0.5 font-semibold text-slate-900">Dibuat oleh,</div>
+            <div class="h-16 flex items-center justify-center my-1">
+              <svg id="printSignatureSvg" viewBox="0 0 320 95" class="h-14 w-auto text-slate-900" fill="none" aria-label="Tanda tangan otomatis Arif Hasifi">
+                <path
+                  d="M22 68 C52 54, 96 24, 126 32 C142 36, 134 62, 118 76 C108 84, 100 72, 114 54 C126 38, 146 34, 152 58 C156 72, 168 42, 182 36 C188 52, 192 64, 206 52 C220 40, 232 38, 234 54 C236 66, 258 58, 286 24 C306 2, 314 14, 294 42 C278 62, 244 64, 238 52"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M90 25 L92 38 M184 22 L195 31 M226 52 L222 88 M218 74 L236 78"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div id="printCreatorName" class="border-t border-slate-400 pt-1.5 font-semibold text-slate-900">Arif Hasifi</div>
+            <div id="printCreatorRole" class="text-[11px] text-slate-600">Warehouse Man</div>
           </div>
         </div>
       </section>
@@ -954,10 +966,9 @@
       editKeterangan: $('editKeterangan'),
       btnCloseEdit: $('btnCloseEdit'),
       btnCancelEdit: $('btnCancelEdit'),
-      printSpvStatus: $('printSpvStatus'),
-      printSpvName: $('printSpvName'),
-      printLeadStatus: $('printLeadStatus'),
-      printLeadName: $('printLeadName'),
+      printLocationDate: $('printLocationDate'),
+      printCreatorName: $('printCreatorName'),
+      printCreatorRole: $('printCreatorRole'),
       settingsModal: $('settingsModal'),
       btnOpenSettings: $('btnOpenSettings'),
       btnCloseSettings: $('btnCloseSettings'),
@@ -1420,29 +1431,20 @@
     }
 
     function updatePrintApprovalFooter(filtered) {
-      const spvCount = filtered.filter((r) => r.approval?.spv).length;
-      const leadCount = filtered.filter((r) => r.approval?.lead).length;
-      const total = filtered.length;
+      const todayLabel = new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
 
-      // Ambil nama approver terakhir dari transaksi terfilter (fallback ke nama default)
-      const lastSpv = [...filtered].reverse().find((r) => r.approval?.spvBy)?.approval?.spvBy || approvers.spv || '';
-      const lastLead = [...filtered].reverse().find((r) => r.approval?.leadBy)?.approval?.leadBy || approvers.lead || '';
-
-      if (el.printSpvStatus) {
-        el.printSpvStatus.textContent = total
-          ? (spvCount === total ? 'Terverifikasi Supervisor (100%)' : `Terverifikasi ${spvCount} / ${total} transaksi`)
-          : 'Menunggu verifikasi';
+      if (el.printLocationDate) {
+        el.printLocationDate.textContent = `Sumbawa, ${todayLabel}`;
       }
-      if (el.printLeadStatus) {
-        el.printLeadStatus.textContent = total
-          ? (leadCount === total ? 'Terverifikasi Lead Warehouse (100%)' : `Terverifikasi ${leadCount} / ${total} transaksi`)
-          : 'Menunggu verifikasi';
+      if (el.printCreatorName) {
+        el.printCreatorName.textContent = 'Arif Hasifi';
       }
-      if (el.printSpvName) {
-        el.printSpvName.textContent = lastSpv ? `( ${lastSpv} )` : '( ______________________ )';
-      }
-      if (el.printLeadName) {
-        el.printLeadName.textContent = lastLead ? `( ${lastLead} )` : '( ______________________ )';
+      if (el.printCreatorRole) {
+        el.printCreatorRole.textContent = 'Warehouse Man';
       }
       if (el.printFilterSummary) {
         const parts = ['Status: Approved SPV & Lead'];
